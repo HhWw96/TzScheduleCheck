@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "aysen-appointment",
+      "resource_id": "aysen-room",
+      "anchor": "local",
+      "start": "2025-05-05T09:00:00",
+      "end": "2025-05-05T09:45:00",
+      "tzid": "America/Santiago",
+      "new_tzid": "America/Coyhaique",
+      "baseline": {"start_utc": "2025-05-05T13:00:00Z", "end_utc": "2025-05-05T13:45:00Z"}
+    },
+    {
+      "event_id": "utc-block",
+      "resource_id": "aysen-room",
+      "anchor": "utc",
+      "start": "2025-05-05T12:30:00Z",
+      "duration_seconds": 1800
+    },
+    {
+      "event_id": "santiago-control",
+      "resource_id": "santiago-room",
+      "anchor": "local",
+      "start": "2025-05-05T09:00:00",
+      "duration_seconds": 2700,
+      "tzid": "America/Santiago",
+      "baseline": {"start_utc": "2025-05-05T13:00:00Z", "end_utc": "2025-05-05T13:45:00Z"}
+    }
+  ]
+}

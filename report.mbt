@@ -146,6 +146,7 @@ fn compared_event_json(item : ComparedEvent) -> Json {
     "resource_id": @json.to_json(event.resource),
     "anchor": @json.to_json(anchor),
     "tzid": string_or_null(tzid),
+    "new_tzid": string_or_null(event.timezone(true)),
     "fold": string_or_null(fold),
     "input_start": @json.to_json(event.start_text),
     "end_mode": @json.to_json(end_mode),
@@ -271,6 +272,11 @@ fn interval_text(interval : Interval) -> String {
 fn show_event(report : StringBuilder, event : ComparedEvent) -> Unit {
   if (event.old.interval, event.new_.interval) is (Some(old), Some(new_)) {
     report.write_string("  \{Json::string(event.event.id).stringify()}:\n")
+    if event.event.timezone(false) != event.event.timezone(true) {
+      let old_name = event.event.timezone(false).unwrap_or("UTC")
+      let new_name = event.event.timezone(true).unwrap_or("UTC")
+      report.write_string("    TZID \{old_name} -> \{new_name}\n")
+    }
     report.write_string("    old \{interval_text(old)}\n")
     report.write_string("    new \{interval_text(new_)}\n")
     report.write_string(

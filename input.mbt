@@ -281,16 +281,25 @@ fn parse_civil(
 }
 
 ///|
+fn parse_tzid(
+  fields : Map[String, Json],
+  key : String,
+  context : String,
+) -> String? raise InputError {
+  match fields.get(key) {
+    None => None
+    Some(String(name)) if valid_tzid(name) => Some(name)
+    _ => raise InvalidInput("\{context}.\{key}: expected a valid IANA TZID")
+  }
+}
+
+///|
 fn parse_start(
   fields : Map[String, Json],
   context : String,
   text : String,
 ) -> Start raise InputError {
-  let zone = match fields.get("tzid") {
-    None => None
-    Some(String(name)) if valid_tzid(name) => Some(name)
-    _ => raise InvalidInput("\{context}.tzid: expected a valid IANA TZID")
-  }
+  let zone = parse_tzid(fields, "tzid", context)
   let anchor = string_field(fields, "anchor", context)
   match anchor {
     "local" => {
@@ -391,6 +400,7 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
   let events : Array[Event] = []
   let ids : Map[String, Bool] = Map([])
   let zones : Map[String, Bool] = Map([])
+  let new_zones : Map[String, Bool] = Map([])
   for row in rows {
     let context = "events[\{events.length()}]"
     let fields = object(row, context)
@@ -398,7 +408,7 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
       fields,
       [
         "event_id", "resource_id", "anchor", "start", "duration_seconds", "tzid",
-        "fold", "baseline", "end", "end_fold",
+        "fold", "baseline", "end", "end_fold", "new_tzid",
       ],
       context,
     )
@@ -416,23 +426,40 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
     let start_text = string_field(fields, "start", context)
     let start = parse_start(fields, context, start_text)
     let end = parse_end(fields, start, context)
-    match start {
-      Local(_, name, _) | Utc(_, Some(name)) => zones.set(name, true)
-      Utc(_, None) => ()
-    }
-    if zones.length() > max_workload_zones {
-      raise InvalidInput(
-        "workload: at most \{max_workload_zones} distinct TZIDs",
-      )
+    let new_tzid = parse_tzid(fields, "new_tzid", context)
+    if new_tzid is Some(_) && start.tzid() is None {
+      raise InvalidInput("\{context}.new_tzid: requires the old tzid")
     }
     let baseline = parse_baseline(fields, context)
-    events.push({ id, resource, start, start_text, end, baseline, })
+    let event = { id, resource, start, start_text, end, baseline, new_tzid, }
+    if event.timezone(false) is Some(name) {
+      zones.set(name, true)
+    }
+    if event.timezone(true) is Some(name) {
+      new_zones.set(name, true)
+    }
+    if zones.length() > max_workload_zones ||
+      new_zones.length() > max_workload_zones {
+      raise InvalidInput(
+        "workload: at most \{max_workload_zones} distinct TZIDs per snapshot",
+      )
+    }
+    events.push(event)
   }
   events.sort_by((a, b) => a.id.lexical_compare(b.id))
+  {
+    events,
+    zone_ids: sorted_zones(zones),
+    new_zone_ids: sorted_zones(new_zones),
+  }
+}
+
+///|
+fn sorted_zones(zones : Map[String, Bool]) -> Array[String] {
   let zone_ids : Array[String] = []
   for name, _ in zones {
     zone_ids.push(name)
   }
   zone_ids.sort_by(String::lexical_compare)
-  { events, zone_ids, }
+  zone_ids
 }

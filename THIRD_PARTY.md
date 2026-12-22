@@ -7,4 +7,6 @@
 - `examples/paraguay.json` 和 `examples/dst.json` 是合成排程，使用真实 IANA 规则。没有推断发生过一次真实的巴拉圭预约冲突。
 - `examples/pycon-us-2025-tutorials.json` 来自 Python Software Foundation 的 PyCon US 2025 公开日程。抓取于 2026-12-02，原始 JSON 的 SHA-256 为 `469359039797262ab090ad51c03c804a5ceba02258f966b5aea06dfced571349`。`scripts/import_pycon.py` 只选 24 条公开、未取消的教程，保留 ID、房间、开始时间与时长，不提取讲者、联系信息、标题或摘要。将现场日程建模为匹兹堡当地墙钟固定；源数据在这几天给出 −04:00。原条目标记 CC BY，来源注明于此。该样本用来验证真实格式与无变化对照，不能证明实际采用或实际受升级影响。[官方日程](https://us.pycon.org/2025/schedule/) · [官方数据 JSON](https://us.pycon.org/2025/schedule/conference.json)
 
+- `examples/tzdb/chile-2025a` 的 Santiago 文件来自同一 `tzdata==2025.1` wheel。`chile-2025b` 的 Santiago 和 Coyhaique 来自 `tzdata==2025.2`，wheel SHA-256 为 `1a403fada01ff9221ca8044d701868fa132215d84beb92242d9acd2147f667a8`。IANA 2025b 为 Aysén 新增 Coyhaique。`examples/chile.json` 使用这次真实规则变更和合成预约。 [IANA 2025b NEWS](https://data.iana.org/time-zones/tzdb-2025b/NEWS) · [2025.2 wheel](https://pypi.org/pypi/tzdata/2025.2/json)
+
 验证使用 Python 标准库 `zoneinfo`，它不会被打包进运行程序。[Python 文档](https://docs.python.org/3.12/library/zoneinfo.html)

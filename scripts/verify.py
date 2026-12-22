@@ -81,9 +81,15 @@ def wall_clock(text: str, zone: ZoneInfo, fold: str | None) -> tuple[str, list[d
     return "fold_requires_policy", candidates, None
 
 
-def timing(row: dict, zones: dict[str, ZoneInfo]) -> tuple:
+def timing(row: dict, zones: dict[str, ZoneInfo], side: str) -> tuple:
     text = row["start"]
-    zone = zones.get(row.get("tzid"), UTC)
+    key = row.get("tzid")
+    if side == "new":
+        key = row.get("new_tzid", key)
+    if key is not None and key not in zones:
+        points = [datetime.fromisoformat(text)] if row["anchor"] == "utc" else []
+        return "zone_not_in_manifest", points, "not_evaluated", [], None
+    zone = UTC if key is None else zones[key]
     if row["anchor"] == "utc":
         point = datetime.fromisoformat(text)
         status, candidates = "utc", [point]
@@ -140,9 +146,11 @@ def check_against_oracle(report: dict, rows: list[dict], old: Path, new: Path) -
         item = compared[row["event_id"]]
         assert item["resource_id"] == row["resource_id"]
         assert item["anchor"] == row["anchor"] and item["input_start"] == row["start"]
+        assert item["tzid"] == row.get("tzid")
+        assert item["new_tzid"] == row.get("new_tzid", row.get("tzid"))
         old_interval, new_interval = None, None
         for side, ref in zip(("old", "new"), refs):
-            state, points, end_state, end_points, interval = timing(row, ref)
+            state, points, end_state, end_points, interval = timing(row, ref, side)
             if side == "old":
                 baseline = row.get("baseline")
                 if baseline is None:
@@ -420,6 +428,10 @@ def run_suite(v: Verification) -> dict[str, dict]:
     v.invalid("duration_outside_contract", case_bytes([{**primary[0], "duration_seconds": 604801}]))
     v.invalid("utc_disallows_fold", case_bytes([{**primary[1], "fold": "earlier"}]))
     v.invalid("unknown_anchor", case_bytes([{**primary[0], "anchor": "floating"}]))
+    v.invalid("unsafe_new_tzid", case_bytes([{**primary[0], "new_tzid": "America/../New_York"}]))
+    v.invalid("mapped_utc_requires_old_display_zone", case_bytes([
+        {**event("utc-only", "room", "2025-04-01T12:30:00Z", 600), "new_tzid": "America/Asuncion"},
+    ]))
 
     def modify_snapshot(directory: Path, data: bytes | None, update_hash: bool) -> None:
         zone = directory / "zones" / asu
@@ -461,6 +473,26 @@ def run_suite(v: Verification) -> dict[str, dict]:
     assert at_limit["summary"]["new_side_overlaps_examined"] == 0
     v.invalid("event_count_limit_exceeded", case_bytes(limit_rows + [fixed]))
 
+    chile_old, chile_new = (EXAMPLES / "tzdb" / name for name in ("chile-2025a", "chile-2025b"))
+    chile_raw = (EXAMPLES / "chile.json").read_bytes()
+    chile_rows = json.loads(chile_raw)["events"]
+    chile = v.oracle_case("chile_split_zone_explicit", chile_rows, 1, chile_old, chile_new, raw=chile_raw)
+    assert chile["new_conflicts"][0]["event_ids"] == ["aysen-appointment", "utc-block"]
+    assert chile["new_conflicts"][0]["new_overlap"]["duration_seconds"] == 900
+    assert chile["summary"]["baseline_checks_matched"] == 2
+    assert [zone["tzid"] for zone in chile["old"]["zones_used"]] == ["America/Santiago"]
+    assert [zone["tzid"] for zone in chile["new"]["zones_used"]] == ["America/Coyhaique", "America/Santiago"]
+    v.oracle_case("chile_never_guesses_zone_split", [
+        {key: value for key, value in row.items() if key != "new_tzid"} for row in chile_rows
+    ], 0, chile_old, chile_new)
+    missing = v.oracle_case("chile_new_mapping_missing_from_snapshot", [
+        {**chile_rows[0], "new_tzid": "America/Asuncion"}, *chile_rows[1:],
+    ], 2, chile_old, chile_new)
+    assert missing["events"][0]["new"]["problem"]["code"] == "zone_not_in_manifest"
+    v.oracle_case("utc_display_mapping_leaves_utc_fixed", [
+        {**chile_rows[1], "tzid": "America/Santiago", "new_tzid": "America/Coyhaique"},
+    ], 0, chile_old, chile_new)
+
     text = v.invoke("check", "--old", str(OLD), "--new", str(NEW), "--workload", str(EXAMPLES / "paraguay.json"))
     assert text.returncode == 1 and "NEW CONFLICTS" in text.stdout.decode()
     help_args = v.invoke("--help")
@@ -470,7 +502,7 @@ def run_suite(v: Verification) -> dict[str, dict]:
     invalid_args = v.invoke("check", "--old", str(OLD), "--old", str(NEW))
     assert invalid_args.returncode == 2 and b"bad_arguments" in invalid_args.stderr
     v.results["cli_exit_and_text_contract"] = {"observed_exit_codes": [text.returncode, help_args.returncode, version.returncode, invalid_args.returncode]}
-    return {"paraguay": main, "pycon-us-2025-tutorials": public, "dst": dst}
+    return {"paraguay": main, "pycon-us-2025-tutorials": public, "dst": dst, "chile": chile}
 
 
 def main() -> int:

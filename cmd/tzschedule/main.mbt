@@ -138,9 +138,8 @@ fn run_check(options : CheckOptions) -> @check.CheckResult raise CliError {
   let workload = @check.parse_workload(bytes) catch {
     err => raise ErrorWithCode("invalid_workload", err.message())
   }
-  let names = workload.zones()
-  let old = load_snapshot(options.old, names, "old")
-  let new_ = load_snapshot(options.new_, names, "new")
+  let old = load_snapshot(options.old, workload.zones(), "old")
+  let new_ = load_snapshot(options.new_, workload.zones(candidate=true), "new")
   @check.check(workload, sha256(bytes), old, new_)
 }
 

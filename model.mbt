@@ -1,5 +1,5 @@
 ///|
-pub let version : String = "0.0.3"
+pub let version : String = "0.0.4"
 
 ///|
 pub let max_workload_bytes : Int32 = 4 * 1024 * 1024
@@ -52,6 +52,14 @@ priv enum Start {
 }
 
 ///|
+fn Start::tzid(self : Start) -> String? {
+  match self {
+    Local(_, name, _) => Some(name)
+    Utc(_, name) => name
+  }
+}
+
+///|
 priv enum End {
   Elapsed(Int32)
   WallEnd(@tztypes.LocalDateTime, String, FoldChoice?)
@@ -71,17 +79,35 @@ struct Event {
   start_text : String
   end : End
   baseline : Baseline?
+  new_tzid : String?
+}
+
+///|
+fn Event::timezone(self : Event, candidate : Bool) -> String? {
+  if candidate && self.new_tzid is Some(name) {
+    Some(name)
+  } else {
+    self.start.tzid()
+  }
 }
 
 ///|
 pub struct Workload {
   events : Array[Event]
   zone_ids : Array[String]
+  new_zone_ids : Array[String]
 }
 
 ///|
-pub fn Workload::zones(self : Workload) -> Array[String] {
-  self.zone_ids.copy()
+pub fn Workload::zones(
+  self : Workload,
+  candidate~ : Bool = false,
+) -> Array[String] {
+  if candidate {
+    self.new_zone_ids.copy()
+  } else {
+    self.zone_ids.copy()
+  }
 }
 
 ///|

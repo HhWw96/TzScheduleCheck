@@ -221,18 +221,18 @@ fn resolve_interval(start : Clock, end_spec : End, zone : Zone?) -> Timing {
 }
 
 ///|
-fn event_timing(event : Event, snapshot : Snapshot) -> Timing {
+fn event_timing(event : Event, snapshot : Snapshot, candidate : Bool) -> Timing {
   match event.start {
     Utc(point, None) =>
       resolve_interval(clock(point, "utc", [point]), event.end, None)
     Utc(point, Some(tzid)) =>
-      match lookup_zone(snapshot, tzid) {
+      match lookup_zone(snapshot, event.timezone(candidate).unwrap_or(tzid)) {
         Ok(zone) =>
           resolve_interval(clock(point, "utc", [point]), event.end, Some(zone))
         Err(p) => blocked(p, [point])
       }
     Local(civil, tzid, fold) =>
-      match lookup_zone(snapshot, tzid) {
+      match lookup_zone(snapshot, event.timezone(candidate).unwrap_or(tzid)) {
         Ok(zone) =>
           resolve_interval(
             resolve_wall(zone, civil, fold),
@@ -413,10 +413,10 @@ pub fn check(
   let mut resolved_both = 0
   for event in workload.events {
     let (old, baseline) = check_baseline(
-      event_timing(event, before),
+      event_timing(event, before, false),
       event.baseline,
     )
-    let new_ = event_timing(event, after)
+    let new_ = event_timing(event, after, true)
     if old.interval is Some(_) && new_.interval is Some(_) {
       resolved_both += 1
     }

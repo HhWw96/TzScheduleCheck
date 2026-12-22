@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.3",
-  "cli_sha256": "336e95f753c53861b1342db8efa461eb0acd316f503d49c1bc4cebafdc44a9ee",
+  "tool_version": "0.0.4",
+  "cli_sha256": "05bada6352154dd3d780c431e3065962c3264c1549a69fb1e16c097878e2cc4c",
   "node": "v24.13.0",
   "python": "3.12.5",
   "system": "Windows",
   "fixtures": {
+    "examples/chile.json": "c4a81d9c1a25965327a9802e07e8e0b76e26598f901ea61a1a4119cabc75275f",
     "examples/dst.json": "0fef9ab553fa97f82d2961ad42bd678113a3a88f5a84f9b504eb5d616f3544cb",
     "examples/paraguay.json": "15257099391e7489ee8aed3e1d0c961bac80becd4dff34e49b2e660834890993",
     "examples/pycon-us-2025-tutorials.json": "6f64947f19231a142774c599cd09539ced073a99b08587f49d630825b34ac102",
@@ -14,9 +15,14 @@
     "examples/tzdb/2024b/zones/America/New_York": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9",
     "examples/tzdb/2025a/manifest.json": "85726e7b39d9d45772552583a702d5df1993b77bd9106bb4fd51f45fd8625659",
     "examples/tzdb/2025a/zones/America/Asuncion": "dc938d02e787eca6bfc6ae4a3ab72d2a42806ae3dedc14e0d01393040f143542",
-    "examples/tzdb/2025a/zones/America/New_York": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9"
+    "examples/tzdb/2025a/zones/America/New_York": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9",
+    "examples/tzdb/chile-2025a/manifest.json": "d768fc7299501140235aefb54a650f812228a9a08de2fe417babca51cbc4ea9a",
+    "examples/tzdb/chile-2025a/zones/America/Santiago": "fd006953c2b442a2e1e66db2a967dd932a4824390f01cddd9c801ce63450c715",
+    "examples/tzdb/chile-2025b/manifest.json": "2dca3477907dec972505fc9bb78b15ae31480bf2b87ec0fbef26f462b59e8d0d",
+    "examples/tzdb/chile-2025b/zones/America/Coyhaique": "73f2b76ddba22343ff9449e825435466adaa176f92bdfa3bd31bde2a0f72f5f7",
+    "examples/tzdb/chile-2025b/zones/America/Santiago": "fd006953c2b442a2e1e66db2a967dd932a4824390f01cddd9c801ce63450c715"
   },
-  "checks_passed": 53,
+  "checks_passed": 59,
   "checks": {
     "paraguay_2024b_to_2025a": {
       "exit": 1,
@@ -562,6 +568,22 @@
         "invalid_workload"
       ]
     },
+    "unsafe_new_tzid": {
+      "exit": 2,
+      "complete": false,
+      "summary": null,
+      "issue_codes": [
+        "invalid_workload"
+      ]
+    },
+    "mapped_utc_requires_old_display_zone": {
+      "exit": 2,
+      "complete": false,
+      "summary": null,
+      "issue_codes": [
+        "invalid_workload"
+      ]
+    },
     "zone_missing_manifest_entry": {
       "exit": 2,
       "complete": false,
@@ -717,6 +739,70 @@
       "issue_codes": [
         "invalid_workload"
       ]
+    },
+    "chile_split_zone_explicit": {
+      "exit": 1,
+      "complete": true,
+      "summary": {
+        "events": 3,
+        "resolved_in_both": 3,
+        "baseline_checks_requested": 2,
+        "baseline_checks_matched": 2,
+        "new_side_overlaps_examined": 1,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 1,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "chile_never_guesses_zone_split": {
+      "exit": 0,
+      "complete": true,
+      "summary": {
+        "events": 3,
+        "resolved_in_both": 3,
+        "baseline_checks_requested": 2,
+        "baseline_checks_matched": 2,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "chile_new_mapping_missing_from_snapshot": {
+      "exit": 2,
+      "complete": false,
+      "summary": {
+        "events": 3,
+        "resolved_in_both": 2,
+        "baseline_checks_requested": 2,
+        "baseline_checks_matched": 2,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "utc_display_mapping_leaves_utc_fixed": {
+      "exit": 0,
+      "complete": true,
+      "summary": {
+        "events": 1,
+        "resolved_in_both": 1,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
     },
     "cli_exit_and_text_contract": {
       "observed_exit_codes": [
