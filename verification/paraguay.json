@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.2",
+  "tool_version": "0.0.3",
   "complete": true,
   "exit_code": 1,
   "workload_sha256": "15257099391e7489ee8aed3e1d0c961bac80becd4dff34e49b2e660834890993",
@@ -48,10 +48,17 @@
       "tzid": "America/Asuncion",
       "fold": null,
       "input_start": "2025-04-01T09:00:00",
+      "end_mode": "elapsed",
       "duration_seconds": 2700,
+      "input_end": null,
+      "end_fold": null,
       "baseline": null,
       "old": {
         "status": "unique",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-04-01T13:45:00Z"
+        ],
         "utc_candidates": [
           "2025-04-01T13:00:00Z"
         ],
@@ -65,6 +72,10 @@
       },
       "new": {
         "status": "unique",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-04-01T12:45:00Z"
+        ],
         "utc_candidates": [
           "2025-04-01T12:00:00Z"
         ],
@@ -89,10 +100,17 @@
       "tzid": "America/Asuncion",
       "fold": null,
       "input_start": "2025-04-01T12:30:00Z",
+      "end_mode": "elapsed",
       "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
       "baseline": null,
       "old": {
         "status": "utc",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-04-01T13:00:00Z"
+        ],
         "utc_candidates": [
           "2025-04-01T12:30:00Z"
         ],
@@ -106,6 +124,10 @@
       },
       "new": {
         "status": "utc",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-04-01T13:00:00Z"
+        ],
         "utc_candidates": [
           "2025-04-01T12:30:00Z"
         ],
@@ -145,10 +167,17 @@
           "tzid": "America/Asuncion",
           "fold": null,
           "input_start": "2025-04-01T09:00:00",
+          "end_mode": "elapsed",
           "duration_seconds": 2700,
+          "input_end": null,
+          "end_fold": null,
           "baseline": null,
           "old": {
             "status": "unique",
+            "end_status": "elapsed",
+            "utc_end_candidates": [
+              "2025-04-01T13:45:00Z"
+            ],
             "utc_candidates": [
               "2025-04-01T13:00:00Z"
             ],
@@ -162,6 +191,10 @@
           },
           "new": {
             "status": "unique",
+            "end_status": "elapsed",
+            "utc_end_candidates": [
+              "2025-04-01T12:45:00Z"
+            ],
             "utc_candidates": [
               "2025-04-01T12:00:00Z"
             ],
@@ -186,10 +219,17 @@
           "tzid": "America/Asuncion",
           "fold": null,
           "input_start": "2025-04-01T12:30:00Z",
+          "end_mode": "elapsed",
           "duration_seconds": 1800,
+          "input_end": null,
+          "end_fold": null,
           "baseline": null,
           "old": {
             "status": "utc",
+            "end_status": "elapsed",
+            "utc_end_candidates": [
+              "2025-04-01T13:00:00Z"
+            ],
             "utc_candidates": [
               "2025-04-01T12:30:00Z"
             ],
@@ -203,6 +243,10 @@
           },
           "new": {
             "status": "utc",
+            "end_status": "elapsed",
+            "utc_end_candidates": [
+              "2025-04-01T13:00:00Z"
+            ],
             "utc_candidates": [
               "2025-04-01T12:30:00Z"
             ],

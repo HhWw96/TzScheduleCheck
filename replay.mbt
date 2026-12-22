@@ -76,6 +76,8 @@ fn blocked(problem_ : Problem, candidates : Array[Int64]) -> Timing {
   {
     status: problem_.code,
     candidates,
+    end_status: "not_evaluated",
+    end_candidates: [],
     interval: None,
     problem: Some(problem_),
   }
@@ -103,81 +105,141 @@ fn offsets(
 }
 
 ///|
-fn resolved(
-  point : Int64,
-  duration : Int32,
-  zone : Zone?,
-  status : String,
-  candidates : Array[Int64],
-) -> Timing {
-  let end = point + duration.to_int64()
-  match offsets(zone, point, end) {
-    Ok((start_offset, end_offset)) =>
-      {
-        status,
-        candidates,
-        interval: Some({ start: point, end, start_offset, end_offset, }),
-        problem: None,
-      }
-    Err(problem_) => blocked(problem_, candidates)
-  }
+fn clock(point : Int64, status : String, candidates : Array[Int64]) -> Clock {
+  { status, candidates, selected: Some(point), failure: None, }
 }
 
 ///|
-fn resolve_local(
+fn unresolved_clock(failure : Problem, candidates : Array[Int64]) -> Clock {
+  { status: failure.code, candidates, selected: None, failure: Some(failure), }
+}
+
+///|
+fn resolve_wall(
   zone : Zone,
   civil : @tztypes.LocalDateTime,
   fold : FoldChoice?,
-  duration : Int32,
-) -> Timing {
+) -> Clock {
   match @tzif.resolve_local(zone.data, civil) {
-    Ok(Unique(point)) =>
-      resolved(point, duration, Some(zone), "unique", [point])
-    Ok(Gap) => blocked(problem("gap", "the local clock skips this start"), [])
+    Ok(Unique(point)) => clock(point, "unique", [point])
+    Ok(Gap) =>
+      unresolved_clock(problem("gap", "the local clock skips this time"), [])
     Ok(Ambiguous(candidates)) =>
       match fold {
-        Some(Earlier) =>
-          resolved(
-            candidates[0],
-            duration,
-            Some(zone),
-            "fold_earlier",
-            candidates,
-          )
+        Some(Earlier) => clock(candidates[0], "fold_earlier", candidates)
         Some(Later) =>
-          resolved(
-            candidates[candidates.length() - 1],
-            duration,
-            Some(zone),
-            "fold_later",
-            candidates,
-          )
+          clock(candidates[candidates.length() - 1], "fold_later", candidates)
         None =>
-          blocked(
+          unresolved_clock(
             problem(
-              "fold_requires_policy", "select earlier or later for this repeated start",
+              "fold_requires_policy", "select earlier or later for this repeated time",
             ),
             candidates,
           )
       }
     Err(error) =>
-      blocked(problem("time_resolution_failed", tzif_detail(error)), [])
+      unresolved_clock(problem("time_resolution_failed", tzif_detail(error)), [])
+  }
+}
+
+///|
+fn endpoint_failure(p : Problem, start : Clock, end : Clock) -> Timing {
+  {
+    status: p.code,
+    candidates: start.candidates,
+    end_status: end.status,
+    end_candidates: end.candidates,
+    interval: None,
+    problem: Some(p),
+  }
+}
+
+///|
+fn resolve_interval(start : Clock, end_spec : End, zone : Zone?) -> Timing {
+  guard start.selected is Some(point) else {
+    let p = start.failure.unwrap_or(
+      problem("time_resolution_failed", "start could not resolve"),
+    )
+    return blocked(p, start.candidates)
+  }
+  let end = match end_spec {
+    Elapsed(seconds) => {
+      let point = point + seconds.to_int64()
+      clock(point, "elapsed", [point])
+    }
+    WallEnd(civil, _, fold) =>
+      match zone {
+        Some(zone) => resolve_wall(zone, civil, fold)
+        None =>
+          unresolved_clock(
+            problem("zone_required", "wall end requires a zone"),
+            [],
+          )
+      }
+  }
+  guard end.selected is Some(end_point) else {
+    let unselected = end.failure.unwrap_or(
+      problem("time_resolution_failed", "end could not resolve"),
+    )
+    return endpoint_failure(
+      problem("end_" + unselected.code, unselected.detail),
+      start,
+      end,
+    )
+  }
+  if end_point <= point {
+    return endpoint_failure(
+      problem("nonpositive_interval", "UTC end must be later than UTC start"),
+      start,
+      end,
+    )
+  }
+  if end_point - point > max_duration_seconds.to_int64() {
+    return endpoint_failure(
+      problem("duration_outside_limit", "resolved duration exceeds seven days"),
+      start,
+      end,
+    )
+  }
+  match offsets(zone, point, end_point) {
+    Ok((start_offset, end_offset)) =>
+      {
+        status: start.status,
+        candidates: start.candidates,
+        end_status: end.status,
+        end_candidates: end.candidates,
+        interval: Some({
+          start: point,
+          end: end_point,
+          start_offset,
+          end_offset,
+        }),
+        problem: None,
+      }
+    Err(p) => endpoint_failure(p, start, end)
   }
 }
 
 ///|
 fn event_timing(event : Event, snapshot : Snapshot) -> Timing {
   match event.start {
-    Utc(point, None) => resolved(point, event.duration, None, "utc", [point])
+    Utc(point, None) =>
+      resolve_interval(clock(point, "utc", [point]), event.end, None)
     Utc(point, Some(tzid)) =>
       match lookup_zone(snapshot, tzid) {
-        Ok(zone) => resolved(point, event.duration, Some(zone), "utc", [point])
-        Err(problem_) => blocked(problem_, [point])
+        Ok(zone) =>
+          resolve_interval(clock(point, "utc", [point]), event.end, Some(zone))
+        Err(p) => blocked(p, [point])
       }
     Local(civil, tzid, fold) =>
       match lookup_zone(snapshot, tzid) {
-        Ok(zone) => resolve_local(zone, civil, fold, event.duration)
-        Err(problem_) => blocked(problem_, [])
+        Ok(zone) =>
+          resolve_interval(
+            resolve_wall(zone, civil, fold),
+            event.end,
+            Some(zone),
+          )
+        Err(p) => blocked(p, [])
       }
   }
 }
@@ -321,12 +383,18 @@ fn check_baseline(
         (timing, checked)
       } else {
         (
-          blocked(
-            problem(
-              "baseline_mismatch", "old replay differs from the recorded UTC interval",
+          {
+            status: "baseline_mismatch",
+            candidates: timing.candidates,
+            end_status: timing.end_status,
+            end_candidates: timing.end_candidates,
+            interval: None,
+            problem: Some(
+              problem(
+                "baseline_mismatch", "old replay differs from the recorded UTC interval",
+              ),
             ),
-            timing.candidates,
-          ),
+          },
           checked,
         )
       }

@@ -252,6 +252,35 @@ pub fn parse_manifest(bytes : Bytes) -> Manifest raise InputError {
 }
 
 ///|
+fn parse_fold(
+  fields : Map[String, Json],
+  key : String,
+  context : String,
+) -> FoldChoice? raise InputError {
+  match fields.get(key) {
+    None => None
+    Some(String("earlier")) => Some(Earlier)
+    Some(String("later")) => Some(Later)
+    _ => raise InvalidInput("\{context}.\{key}: expected earlier or later")
+  }
+}
+
+///|
+fn parse_civil(
+  text : String,
+  context : String,
+) -> @tztypes.LocalDateTime raise InputError {
+  match @tzif.parse_iso_local(text) {
+    Ok(civil) if civil.year >= 1970 && civil.year <= 2099 && civil.second < 60 =>
+      civil
+    _ =>
+      raise InvalidInput(
+        "\{context}: expected YYYY-MM-DDTHH:MM:SS (1970–2099)",
+      )
+  }
+}
+
+///|
 fn parse_start(
   fields : Map[String, Json],
   context : String,
@@ -263,28 +292,14 @@ fn parse_start(
     _ => raise InvalidInput("\{context}.tzid: expected a valid IANA TZID")
   }
   let anchor = string_field(fields, "anchor", context)
-  let seconds_are_supported = fn(date : @tztypes.LocalDateTime) {
-    date.year >= 1970 && date.year <= 2099 && date.second < 60
-  }
   match anchor {
     "local" => {
       let tzid = match zone {
         Some(name) => name
         None => raise InvalidInput("\{context}.tzid: required for local start")
       }
-      let fold = match fields.get("fold") {
-        None => None
-        Some(String("earlier")) => Some(Earlier)
-        Some(String("later")) => Some(Later)
-        _ => raise InvalidInput("\{context}.fold: expected earlier or later")
-      }
-      match @tzif.parse_iso_local(text) {
-        Ok(civil) if seconds_are_supported(civil) => Local(civil, tzid, fold)
-        _ =>
-          raise InvalidInput(
-            "\{context}.start: expected YYYY-MM-DDTHH:MM:SS (1970–2099)",
-          )
-      }
+      let fold = parse_fold(fields, "fold", context)
+      Local(parse_civil(text, "\{context}.start"), tzid, fold)
     }
     "utc" => {
       if fields.contains("fold") {
@@ -302,6 +317,41 @@ fn parse_start(
       }
     }
     _ => raise InvalidInput("\{context}.anchor: expected local or utc")
+  }
+}
+
+///|
+fn parse_end(
+  fields : Map[String, Json],
+  start : Start,
+  context : String,
+) -> End raise InputError {
+  match (fields.contains("end"), fields.contains("duration_seconds")) {
+    (false, true) => {
+      if fields.contains("end_fold") {
+        raise InvalidInput("\{context}.end_fold: requires a wall-clock end")
+      }
+      Elapsed(
+        integer_field(fields, "duration_seconds", context, max_duration_seconds),
+      )
+    }
+    (true, false) => {
+      guard start is Local(_, _, _) else {
+        raise InvalidInput(
+          "\{context}.end: only local events can specify a wall-clock end",
+        )
+      }
+      let text = string_field(fields, "end", context)
+      WallEnd(
+        parse_civil(text, "\{context}.end"),
+        text,
+        parse_fold(fields, "end_fold", context),
+      )
+    }
+    _ =>
+      raise InvalidInput(
+        "\{context}: provide exactly one of duration_seconds and end",
+      )
   }
 }
 
@@ -348,7 +398,7 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
       fields,
       [
         "event_id", "resource_id", "anchor", "start", "duration_seconds", "tzid",
-        "fold", "baseline",
+        "fold", "baseline", "end", "end_fold",
       ],
       context,
     )
@@ -363,11 +413,9 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
       )
     }
     ids.set(id, true)
-    let duration = integer_field(
-      fields, "duration_seconds", context, max_duration_seconds,
-    )
     let start_text = string_field(fields, "start", context)
     let start = parse_start(fields, context, start_text)
+    let end = parse_end(fields, start, context)
     match start {
       Local(_, name, _) | Utc(_, Some(name)) => zones.set(name, true)
       Utc(_, None) => ()
@@ -378,7 +426,7 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
       )
     }
     let baseline = parse_baseline(fields, context)
-    events.push({ id, resource, start, start_text, duration, baseline, })
+    events.push({ id, resource, start, start_text, end, baseline, })
   }
   events.sort_by((a, b) => a.id.lexical_compare(b.id))
   let zone_ids : Array[String] = []

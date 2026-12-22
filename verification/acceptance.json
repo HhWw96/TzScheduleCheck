@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.2",
-  "cli_sha256": "6aaef8499dfdc5624b3a8ea86bb7d317fc8759cd472c37b47235f7837b912163",
+  "tool_version": "0.0.3",
+  "cli_sha256": "336e95f753c53861b1342db8efa461eb0acd316f503d49c1bc4cebafdc44a9ee",
   "node": "v24.13.0",
   "python": "3.12.5",
   "system": "Windows",
@@ -16,7 +16,7 @@
     "examples/tzdb/2025a/zones/America/Asuncion": "dc938d02e787eca6bfc6ae4a3ab72d2a42806ae3dedc14e0d01393040f143542",
     "examples/tzdb/2025a/zones/America/New_York": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9"
   },
-  "checks_passed": 46,
+  "checks_passed": 53,
   "checks": {
     "paraguay_2024b_to_2025a": {
       "exit": 1,
@@ -313,6 +313,110 @@
         "truncated": false
       },
       "issue_codes": []
+    },
+    "wall_end_across_spring_transition": {
+      "exit": 0,
+      "complete": true,
+      "summary": {
+        "events": 2,
+        "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "wall_end_gap": {
+      "exit": 2,
+      "complete": false,
+      "summary": {
+        "events": 1,
+        "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "wall_end_fold_unselected": {
+      "exit": 2,
+      "complete": false,
+      "summary": {
+        "events": 1,
+        "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "same_wall_reading_different_fold_is_positive": {
+      "exit": 0,
+      "complete": true,
+      "summary": {
+        "events": 1,
+        "resolved_in_both": 1,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "wall_end_same_instant_is_not_positive": {
+      "exit": 2,
+      "complete": false,
+      "summary": {
+        "events": 1,
+        "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "wall_end_exceeds_duration_bound": {
+      "exit": 2,
+      "complete": false,
+      "summary": {
+        "events": 1,
+        "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
+        "new_side_overlaps_examined": 0,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "wall_end_and_duration_are_exclusive": {
+      "exit": 2,
+      "complete": false,
+      "summary": null,
+      "issue_codes": [
+        "invalid_workload"
+      ]
     },
     "seeded_pair_differential": {
       "exit": 1,

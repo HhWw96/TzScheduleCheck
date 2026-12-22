@@ -66,34 +66,49 @@ def load_reference(snapshot: Path) -> tuple[dict, dict[str, ZoneInfo]]:
     return manifest, zones
 
 
-def timing(row: dict, zones: dict[str, ZoneInfo]) -> tuple[str, list[datetime], tuple[datetime, datetime, int, int] | None]:
+def wall_clock(text: str, zone: ZoneInfo, fold: str | None) -> tuple[str, list[datetime], datetime | None]:
+    civil = datetime.fromisoformat(text)
+    roundtrips = [civil.replace(tzinfo=zone, fold=f).astimezone(UTC) for f in (0, 1)]
+    candidates = sorted({t for t in roundtrips if t.astimezone(zone).replace(tzinfo=None) == civil})
+    if not candidates:
+        return "gap", [], None
+    if len(candidates) == 1:
+        return "unique", candidates, candidates[0]
+    if fold == "earlier":
+        return "fold_earlier", candidates, candidates[0]
+    if fold == "later":
+        return "fold_later", candidates, candidates[-1]
+    return "fold_requires_policy", candidates, None
+
+
+def timing(row: dict, zones: dict[str, ZoneInfo]) -> tuple:
     text = row["start"]
     zone = zones.get(row.get("tzid"), UTC)
     if row["anchor"] == "utc":
-        candidates = [datetime.fromisoformat(text)]
-        status = "utc"
-        point = candidates[0]
+        point = datetime.fromisoformat(text)
+        status, candidates = "utc", [point]
     else:
-        civil = datetime.fromisoformat(text)
-        roundtrips = [civil.replace(tzinfo=zone, fold=fold).astimezone(UTC) for fold in (0, 1)]
-        candidates = sorted({t for t in roundtrips if t.astimezone(zone).replace(tzinfo=None) == civil})
-        if not candidates:
-            return "gap", [], None
-        if len(candidates) == 1:
-            status, point = "unique", candidates[0]
-        elif row.get("fold") == "earlier":
-            status, point = "fold_earlier", candidates[0]
-        elif row.get("fold") == "later":
-            status, point = "fold_later", candidates[-1]
-        else:
-            return "fold_requires_policy", candidates, None
-    end = point + timedelta(seconds=row["duration_seconds"])
-    return status, candidates, (
+        status, candidates, point = wall_clock(text, zone, row.get("fold"))
+    if point is None:
+        return status, candidates, "not_evaluated", [], None
+    if "end" in row:
+        end_status, end_points, end = wall_clock(row["end"], zone, row.get("end_fold"))
+        if end is None:
+            return "end_" + end_status, candidates, end_status, end_points, None
+        if end <= point:
+            return "nonpositive_interval", candidates, end_status, end_points, None
+        if end - point > timedelta(days=7):
+            return "duration_outside_limit", candidates, end_status, end_points, None
+    else:
+        end = point + timedelta(seconds=row["duration_seconds"])
+        end_status, end_points = "elapsed", [end]
+    return status, candidates, end_status, end_points, (
         point,
         end,
         int(point.astimezone(zone).utcoffset().total_seconds()),
         int(end.astimezone(zone).utcoffset().total_seconds()),
     )
+
 
 
 def interval_json(interval: tuple | None) -> dict | None:
@@ -127,7 +142,7 @@ def check_against_oracle(report: dict, rows: list[dict], old: Path, new: Path) -
         assert item["anchor"] == row["anchor"] and item["input_start"] == row["start"]
         old_interval, new_interval = None, None
         for side, ref in zip(("old", "new"), refs):
-            state, points, interval = timing(row, ref)
+            state, points, end_state, end_points, interval = timing(row, ref)
             if side == "old":
                 baseline = row.get("baseline")
                 if baseline is None:
@@ -149,6 +164,8 @@ def check_against_oracle(report: dict, rows: list[dict], old: Path, new: Path) -
             verdict = item[side]
             assert verdict["status"] == state, (item["event_id"], side, state, verdict)
             assert verdict["utc_candidates"] == [utc_text(p) for p in points], (item["event_id"], side, points, verdict)
+            assert verdict["end_status"] == end_state
+            assert verdict["utc_end_candidates"] == [utc_text(p) for p in end_points]
             assert verdict["interval"] == interval_json(interval), (item["event_id"], side, interval, verdict)
             assert (verdict["problem"] is None) == (interval is not None)
             if side == "old":
@@ -369,6 +386,22 @@ def run_suite(v: Verification) -> dict[str, dict]:
         event("exact-transition-utc", "room", "2025-03-09T07:00:00Z", 60, ny),
         event("limit", "room", "2099-12-31T23:59:59Z", 604800, ny),
     ], 0)
+    wall = event("spring-booking", "room", "2025-03-09T01:30:00", 1, ny)
+    del wall["duration_seconds"]
+    spring = v.oracle_case("wall_end_across_spring_transition", [
+        {**wall, "end": "2025-03-09T03:30:00"},
+        event("adjacent", "room", "2025-03-09T07:30:00Z", 1800),
+    ], 0)
+    assert spring["events"][1]["new"]["interval"]["end_utc"] == "2025-03-09T07:30:00Z"
+    v.oracle_case("wall_end_gap", [{**wall, "end": "2025-03-09T02:30:00"}], 2)
+    fall = {**wall, "start": "2025-11-02T01:30:00", "end": "2025-11-02T01:30:00", "fold": "earlier"}
+    v.oracle_case("wall_end_fold_unselected", [fall], 2)
+    v.oracle_case("same_wall_reading_different_fold_is_positive", [{**fall, "end_fold": "later"}], 0)
+    v.oracle_case("wall_end_same_instant_is_not_positive", [{**fall, "end_fold": "earlier"}], 2)
+    v.oracle_case("wall_end_exceeds_duration_bound", [
+        {**wall, "start": "2025-04-01T09:00:00", "end": "2025-04-08T09:00:01"}
+    ], 2)
+    v.invalid("wall_end_and_duration_are_exclusive", case_bytes([{**primary[0], "end": "2025-04-01T10:00:00"}]))
     randomized = v.oracle_case("seeded_pair_differential", randomized_rows(), 1)
     assert randomized["summary"]["introduced_conflicts"] > 2
     v.oracle_case("utf8_bom", primary, 1, raw=b"\xef\xbb\xbf" + baseline)

@@ -4,11 +4,11 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-## 获取 v0.0.2
+## 获取 v0.0.3
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.2) 下载 `TzScheduleCheck-0.0.2.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.3) 下载 `TzScheduleCheck-0.0.3.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.2`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.2)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.3`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.3)
 
 ## 运行示例
 
@@ -30,7 +30,7 @@ node dist/tzschedule.js check --old examples/tzdb/2024b --new examples/tzdb/2025
 
 ## 检查自己的日程
 
-建立一份 UTF-8 JSON 文件。资源 ID 表示一个独占的设备、房间或维护窗口；同一资源应始终使用同一个 ID。逐实例提供开始时间和实际经过秒数。一个事件只能关联一个资源。
+建立一份 UTF-8 JSON 文件。资源 ID 表示一个独占的设备、房间或维护窗口；同一资源应始终使用同一个 ID。逐实例提供开始时间和经过秒数，或为本地事件提供独立的墙钟结束。一个事件只能关联一个资源。
 
 ```json
 {
@@ -58,6 +58,7 @@ node dist/tzschedule.js check --old examples/tzdb/2024b --new examples/tzdb/2025
 - `local` 固定墙钟时间，`start` 格式为 `YYYY-MM-DDTHH:MM:SS`，必须指定 `tzid`。
 - `utc` 固定绝对时间，`start` 必须为 `YYYY-MM-DDTHH:MM:SSZ`。可选 `tzid` 仅用于显示当地偏移。UTC 时间始终不动。
 - 当地开始时间不存在时记为 `gap`。有多个 UTC 候选时，必须明确提供 `"fold": "earlier"` 或 `"fold": "later"`。报告列出两版各自的全部有效候选。普通时间上的 `fold` 选择不改变结果。
+- 对 `local` 事件，可以用同一 TZID 下、无偏移的 `end` 代替 `duration_seconds`。重复的结束时间用独立的 `end_fold` 选择。夏令时跳时日的 01:30–03:30 墙钟区间可以只经过 1 小时。墙钟结束缺失或重复未选时分别记为 `end_gap`、`end_fold_requires_policy`。两个端点解析后的实际区间仍须大于零且不超过七天。
 - 可选 `baseline` 对象接收旧系统实际保存的 `start_utc` 和 `end_utc`，格式均为带 `Z` 的秒级 ISO 时间。若与旧版回放不符，报告会列预期和观察区间，并把该事件的旧基线判为不可用（退出 2）。请从原系统导出这些值；用待检查工具自行推算不能提供独立证据。
 - ID 区分大小写，`event_id` 在整个文件内唯一。时长为 1–604800 秒。版本 1 支持 1970–2099 年的开始时间、最多 10,000 条实例、64 个不同 TZID 和 4 MiB 输入。请在导出时展开重复日程，保留原始锚定意图和起始时区。
 
@@ -85,9 +86,9 @@ python scripts/prepare_snapshot.py --release 2024b --zoneinfo path/to/compiled-z
 | `1` | 比较完成，至少发现一对新增同资源重叠。 |
 | `2` | 比较不完整或输入无效。即使报告中已有确认的新增冲突，`2` 仍优先。 |
 
-区间定义为 `[start, end)`，相接不视为冲突。时长始终按经过秒数计算，报告的结束偏移取排他终点那一刻的偏移。每对事件在新版重叠、旧版两条都已解析且不重叠，才算新增。旧版未解析而新版重叠的事件对会单独计入 `overlaps_without_old_baseline`。报告按字典序稳定输出，相同字节不受本机时区或当前日期影响。对比最多检查 50,000 个新版重叠对并保留 1,000 对新增冲突，达到上限且还有结果待检查时退出 `2`，汇总是部分结果。
+区间定义为 `[start, end)`，相接不视为冲突。固定时长按经过秒数计算，墙钟结束时两版分别解出 UTC 端点。报告的结束偏移取排他终点那一刻的偏移。每对事件在新版重叠、旧版两条都已解析且不重叠，才算新增。旧版未解析而新版重叠的事件对会单独计入 `overlaps_without_old_baseline`。报告按字典序稳定输出，相同字节不受本机时区或当前日期影响。对比最多检查 50,000 个新版重叠对并保留 1,000 对新增冲突，达到上限且还有结果待检查时退出 `2`，汇总是部分结果。
 
-本版覆盖已展开事件的独占资源预检。资源容量、多资源事件、时区改名、ICS/RRULE 自动展开、墙钟固定的结束时间和自动改期留到后续。导出的 UTC 时刻和 TZID 不能单独证明当初采用了哪种锚定语义。
+本版覆盖已展开事件的独占资源预检。资源容量、多资源事件、时区改名、ICS/RRULE 自动展开和自动改期留到后续。导出的 UTC 时刻和 TZID 不能单独证明当初采用了哪种锚定语义。
 
 ## 构建与验证
 

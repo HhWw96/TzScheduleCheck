@@ -1,5 +1,5 @@
 ///|
-pub let version : String = "0.0.2"
+pub let version : String = "0.0.3"
 
 ///|
 pub let max_workload_bytes : Int32 = 4 * 1024 * 1024
@@ -52,6 +52,12 @@ priv enum Start {
 }
 
 ///|
+priv enum End {
+  Elapsed(Int32)
+  WallEnd(@tztypes.LocalDateTime, String, FoldChoice?)
+}
+
+///|
 priv struct Baseline {
   start : Int64
   end : Int64
@@ -63,7 +69,7 @@ struct Event {
   resource : String
   start : Start
   start_text : String
-  duration : Int32
+  end : End
   baseline : Baseline?
 }
 
@@ -126,8 +132,18 @@ priv struct Interval {
 priv struct Timing {
   status : String
   candidates : Array[Int64]
+  end_status : String
+  end_candidates : Array[Int64]
   interval : Interval?
   problem : Problem?
+}
+
+///|
+priv struct Clock {
+  status : String
+  candidates : Array[Int64]
+  selected : Int64?
+  failure : Problem?
 }
 
 ///|

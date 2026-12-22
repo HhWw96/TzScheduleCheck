@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.2",
+  "tool_version": "0.0.3",
   "complete": false,
   "exit_code": 2,
   "workload_sha256": "0fef9ab553fa97f82d2961ad42bd678113a3a88f5a84f9b504eb5d616f3544cb",
@@ -48,10 +48,17 @@
       "tzid": "America/New_York",
       "fold": "later",
       "input_start": "2025-11-02T01:30:00",
+      "end_mode": "elapsed",
       "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
       "baseline": null,
       "old": {
         "status": "fold_later",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-11-02T07:00:00Z"
+        ],
         "utc_candidates": [
           "2025-11-02T05:30:00Z",
           "2025-11-02T06:30:00Z"
@@ -66,6 +73,10 @@
       },
       "new": {
         "status": "fold_later",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-11-02T07:00:00Z"
+        ],
         "utc_candidates": [
           "2025-11-02T05:30:00Z",
           "2025-11-02T06:30:00Z"
@@ -91,10 +102,15 @@
       "tzid": "America/New_York",
       "fold": null,
       "input_start": "2025-11-02T01:30:00",
+      "end_mode": "elapsed",
       "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
       "baseline": null,
       "old": {
         "status": "fold_requires_policy",
+        "end_status": "not_evaluated",
+        "utc_end_candidates": [],
         "utc_candidates": [
           "2025-11-02T05:30:00Z",
           "2025-11-02T06:30:00Z"
@@ -102,11 +118,13 @@
         "interval": null,
         "problem": {
           "code": "fold_requires_policy",
-          "detail": "select earlier or later for this repeated start"
+          "detail": "select earlier or later for this repeated time"
         }
       },
       "new": {
         "status": "fold_requires_policy",
+        "end_status": "not_evaluated",
+        "utc_end_candidates": [],
         "utc_candidates": [
           "2025-11-02T05:30:00Z",
           "2025-11-02T06:30:00Z"
@@ -114,7 +132,7 @@
         "interval": null,
         "problem": {
           "code": "fold_requires_policy",
-          "detail": "select earlier or later for this repeated start"
+          "detail": "select earlier or later for this repeated time"
         }
       },
       "change": null
@@ -126,24 +144,31 @@
       "tzid": "America/New_York",
       "fold": null,
       "input_start": "2025-03-09T02:30:00",
+      "end_mode": "elapsed",
       "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
       "baseline": null,
       "old": {
         "status": "gap",
+        "end_status": "not_evaluated",
+        "utc_end_candidates": [],
         "utc_candidates": [],
         "interval": null,
         "problem": {
           "code": "gap",
-          "detail": "the local clock skips this start"
+          "detail": "the local clock skips this time"
         }
       },
       "new": {
         "status": "gap",
+        "end_status": "not_evaluated",
+        "utc_end_candidates": [],
         "utc_candidates": [],
         "interval": null,
         "problem": {
           "code": "gap",
-          "detail": "the local clock skips this start"
+          "detail": "the local clock skips this time"
         }
       },
       "change": null

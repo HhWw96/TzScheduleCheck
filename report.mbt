@@ -50,6 +50,10 @@ fn interval_json(interval : Interval) -> Json {
 fn timing_json(timing : Timing) -> Json {
   {
     "status": @json.to_json(timing.status),
+    "end_status": @json.to_json(timing.end_status),
+    "utc_end_candidates": Json::array(
+      timing.end_candidates.map(point => @json.to_json(utc_text(point))),
+    ),
     "utc_candidates": Json::array(
       timing.candidates.map(point => @json.to_json(utc_text(point))),
     ),
@@ -123,6 +127,20 @@ fn baseline_json(baseline : BaselineCheck?) -> Json {
 fn compared_event_json(item : ComparedEvent) -> Json {
   let event = item.event
   let (anchor, tzid, fold) = anchor_json(event.start)
+  let (end_mode, duration, end, end_fold) = match event.end {
+    Elapsed(seconds) => ("elapsed", @json.to_json(seconds), None, None)
+    WallEnd(_, text, choice) =>
+      (
+        "local",
+        Json::null(),
+        Some(text),
+        match choice {
+          Some(Earlier) => Some("earlier")
+          Some(Later) => Some("later")
+          None => None
+        },
+      )
+  }
   {
     "event_id": @json.to_json(event.id),
     "resource_id": @json.to_json(event.resource),
@@ -130,7 +148,10 @@ fn compared_event_json(item : ComparedEvent) -> Json {
     "tzid": string_or_null(tzid),
     "fold": string_or_null(fold),
     "input_start": @json.to_json(event.start_text),
-    "duration_seconds": @json.to_json(event.duration),
+    "end_mode": @json.to_json(end_mode),
+    "duration_seconds": duration,
+    "input_end": string_or_null(end),
+    "end_fold": string_or_null(end_fold),
     "baseline": baseline_json(item.baseline),
     "old": timing_json(item.old),
     "new": timing_json(item.new_),
@@ -293,8 +314,13 @@ pub fn CheckResult::report_text(self : CheckResult) -> String {
           out.write_string(
             "\{side} \{Json::string(item.event.id).stringify()}: \{p.code} — \{p.detail}",
           )
-          if !timing.candidates.is_empty() {
-            let candidates = timing.candidates.map(utc_text)
+          let points = if p.code.has_prefix("end_") {
+            timing.end_candidates
+          } else {
+            timing.candidates
+          }
+          if !points.is_empty() {
+            let candidates = points.map(utc_text)
             out.write_string(" (\{candidates.join(", ")})")
           }
           out.write_char('\n')
