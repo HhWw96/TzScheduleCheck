@@ -1,0 +1,87 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "HhWw96/tzschedulecheck"
+
+import {
+  "caijiewei295/tzif-engine/types",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn check(Workload, String, Snapshot, Snapshot) -> CheckResult
+
+pub let max_manifest_bytes : Int32
+
+pub let max_workload_bytes : Int32
+
+pub let max_zone_bytes : Int32
+
+pub fn parse_manifest(Bytes) -> Manifest raise InputError
+
+pub fn parse_workload(Bytes) -> Workload raise InputError
+
+pub fn verify_zone(String, String, Bytes) -> Result[Zone, Problem]
+
+pub let version : String
+
+// Errors
+pub(all) suberror InputError {
+  InvalidInput(String)
+}
+pub fn InputError::message(Self) -> String
+
+// Types and methods
+pub struct CheckResult {
+  workload_sha256 : String
+  before : Snapshot
+  after : Snapshot
+  events : Array[ComparedEvent]
+  comparison : Scan
+  complete : Bool
+  resolved_both : Int32
+}
+pub fn CheckResult::exit_code(Self) -> Int32
+pub fn CheckResult::report_json(Self) -> @json.Json
+pub fn CheckResult::report_text(Self) -> String
+
+type ComparedEvent
+
+type Event
+
+pub struct Manifest {
+  release : String
+  zones : Map[String, String]
+}
+pub fn Manifest::expected_hash(Self, String) -> String?
+
+pub(all) struct Problem {
+  code : String
+  detail : String
+}
+
+type Scan
+
+pub(all) struct Snapshot {
+  manifest : Manifest
+  manifest_sha256 : String
+  zones : Map[String, ZoneInput]
+}
+
+pub struct Workload {
+  events : Array[Event]
+  zone_ids : Array[String]
+}
+pub fn Workload::zones(Self) -> Array[String]
+
+pub struct Zone {
+  data : @types.TzifData
+}
+
+pub(all) struct ZoneInput {
+  expected_hash : String?
+  actual_hash : String?
+  loaded : Result[Zone, Problem]
+}
+
+// Type aliases
+
+// Traits

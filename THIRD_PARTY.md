@@ -1,0 +1,10 @@
+# 依赖、输入和出处
+
+- [caijiewei295/tzif-engine 0.1.0](https://skills.mooncakes.io/docs/caijiewei295/tzif-engine%400.1.0) 提供 TZif 二进制解析、POSIX footer、ISO 时间及本地候选解析。原包 [归档](https://download.mooncakes.io/user/caijiewei295/tzif-engine/0.1.0.zip) SHA-256 为 `6758791d1cb4fedbd118c1e41a17d98a25c37813a2398367ac8ce8dc2702b921`，Apache-2.0 说明见 `licenses/tzif-engine-LICENSE`。preflight 语义和报告由本项目实现。
+- 上游发布清单声明 `moonbitlang/x@0.4.46`（Apache-2.0），复现构建时解析到该版本，Mooncakes 归档 SHA-256 为 `99821f946cc70de28beeac3c4e7ddaef0bf6494cbf78f32195c6a555596cc064`。时区引擎公共包不依赖其自身 CLI；本项目只导入公共时区包及其类型。[依赖仓库](https://github.com/moonbitlang/x)
+- MoonBit 编译产物链接工具链 core 的部分代码。Apache-2.0 许可证和 NOTICE 见 `licenses/moonbit-core-LICENSE` 和 `licenses/moonbit-core-NOTICE`。[MoonBit core](https://github.com/moonbitlang/core)
+- `examples/tzdb` 的 `America/Asuncion` 和 `America/New_York` 分别取自 PyPI 的 `tzdata==2024.2`（IANA 2024b）和 `tzdata==2025.1`（IANA 2025a）。每份 TZif 的摘要见各快照清单。两份 wheel 的 SHA-256 分别为 `a48093786cdcde33cad18c2555e8532f34422074448fbc874186f0abd79565cd` 和 `7e127113816800496f027041c570f50bcd464a020098a3b6b199517772303639`。IANA 数据声明与 Python 打包许可分别保存在 `licenses/tzdb-LICENSE` 与 `licenses/python-tzdata-LICENSE*`。[IANA 实际规则变更](https://data.iana.org/time-zones/tzdb-2025b/NEWS) · [2024.2 wheel](https://pypi.org/pypi/tzdata/2024.2/json) · [2025.1 wheel](https://pypi.org/pypi/tzdata/2025.1/json)
+- `examples/paraguay.json` 和 `examples/dst.json` 是合成排程，使用真实 IANA 规则。没有推断发生过一次真实的巴拉圭预约冲突。
+- `examples/pycon-us-2025-tutorials.json` 来自 Python Software Foundation 的 PyCon US 2025 公开日程。抓取于 2026-12-02，原始 JSON 的 SHA-256 为 `469359039797262ab090ad51c03c804a5ceba02258f966b5aea06dfced571349`。`scripts/import_pycon.py` 只选 24 条公开、未取消的教程，保留 ID、房间、开始时间与时长，不提取讲者、联系信息、标题或摘要。将现场日程建模为匹兹堡当地墙钟固定；源数据在这几天给出 −04:00。原条目标记 CC BY，来源注明于此。该样本用来验证真实格式与无变化对照，不能证明实际采用或实际受升级影响。[官方日程](https://us.pycon.org/2025/schedule/) · [官方数据 JSON](https://us.pycon.org/2025/schedule/conference.json)
+
+验证使用 Python 标准库 `zoneinfo`，它不会被打包进运行程序。[Python 文档](https://docs.python.org/3.12/library/zoneinfo.html)

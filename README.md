@@ -1,0 +1,103 @@
+# TzScheduleCheck
+
+TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 TZif 回放同一份日程，只列出升级后首次重叠的同资源事件对。报告给出事件 ID、两个版本的 UTC 起止与偏移、交集，以及实际读到的数据指纹。
+
+程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
+
+## 获取 v0.0.1
+
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.1) 下载 `TzScheduleCheck-0.0.1.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.1`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.1)
+
+## 运行示例
+
+在构建后的源码目录或解压后的运行包根目录执行：
+
+```sh
+node dist/tzschedule.js check --old examples/tzdb/2024b --new examples/tzdb/2025a --workload examples/paraguay.json
+```
+
+这个示例用巴拉圭真实的规则变更和合成的预约。09:00 的 Asunción 墙钟预约从 13:00Z 移到 12:00Z，UTC 固定预约仍在 12:30Z。旧版两个区间在 13:00Z 相接，新版重叠 15 分钟，命令有意返回 `1`。
+
+| 运行用例 | 冲突结果 | 退出码 |
+|---|---|---|
+| `examples/paraguay.json` | 一对新增冲突，`[12:30Z, 12:45Z)` | 1 |
+| `examples/pycon-us-2025-tutorials.json` | 24 条真实教程日程均可解析，零新增冲突 | 0 |
+| `examples/dst.json` | 跳过的时间和未选策略的重复时间需要处理 | 2 |
+
+将 `--format json` 附在命令尾部可获机器可读报告，默认是文本。`node dist/tzschedule.js --help` 显示用法。样本来源、合成和真实数据的边界见 [THIRD_PARTY.md](THIRD_PARTY.md)。本版尚无经维护者确认的真实新增冲突样本。
+
+## 检查自己的日程
+
+建立一份 UTF-8 JSON 文件。资源 ID 表示一个独占的设备、房间或维护窗口；同一资源应始终使用同一个 ID。逐实例提供开始时间和实际经过秒数。一个事件只能关联一个资源。
+
+```json
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "local-appointment",
+      "resource_id": "room-01",
+      "anchor": "local",
+      "start": "2025-04-01T09:00:00",
+      "duration_seconds": 2700,
+      "tzid": "America/Asuncion"
+    },
+    {
+      "event_id": "utc-reservation",
+      "resource_id": "room-01",
+      "anchor": "utc",
+      "start": "2025-04-01T12:30:00Z",
+      "duration_seconds": 1800
+    }
+  ]
+}
+```
+
+- `local` 固定墙钟时间，`start` 格式为 `YYYY-MM-DDTHH:MM:SS`，必须指定 `tzid`。
+- `utc` 固定绝对时间，`start` 必须为 `YYYY-MM-DDTHH:MM:SSZ`。可选 `tzid` 仅用于显示当地偏移。UTC 时间始终不动。
+- 当地开始时间不存在时记为 `gap`。有多个 UTC 候选时，必须明确提供 `"fold": "earlier"` 或 `"fold": "later"`。报告列出两版各自的全部有效候选。普通时间上的 `fold` 选择不改变结果。
+- ID 区分大小写，`event_id` 在整个文件内唯一。时长为 1–604800 秒。版本 1 支持 1970–2099 年的开始时间、最多 10,000 条实例、64 个不同 TZID 和 4 MiB 输入。请在导出时展开重复日程，保留原始锚定意图和起始时区。
+
+每套数据是一份 `manifest.json` 加 `zones/` 目录。`zones` 在清单内是从 TZID 到小写 SHA-256 的映射。每个被引用的时区文件必须命中其清单散列：
+
+```text
+snapshot/
+  manifest.json
+  zones/
+    America/
+      Asuncion
+```
+
+```sh
+python scripts/prepare_snapshot.py --release 2024b --zoneinfo path/to/compiled-zoneinfo --zone America/Asuncion --out snapshots/old
+```
+
+用固定 `tzdata` wheel 创建快照时，改用 `--wheel FILE --wheel-sha256 SHA256`，并核对 wheel 内的版本标识。源树有 `tzdata.zi` 时，脚本也核对它的版本行。需要分别为旧版和新版生成目录。TZif 自身没有发行标签，清单和报告哈希证明本次使用的具体字节，数据来源仍由提供者负责。只支持带 POSIX footer、没有闰秒表的 TZif v2/v3。
+
+## 结果如何判读
+
+| 退出码 | 含义 |
+|---|---|
+| `0` | 全部事件在两版均可计算，且没有新增的同资源重叠。既有冲突可能依然存在。 |
+| `1` | 比较完成，至少发现一对新增同资源重叠。 |
+| `2` | 比较不完整或输入无效。即使报告中已有确认的新增冲突，`2` 仍优先。 |
+
+区间定义为 `[start, end)`，相接不视为冲突。时长始终按经过秒数计算，报告的结束偏移取排他终点那一刻的偏移。每对事件在新版重叠、旧版两条都已解析且不重叠，才算新增。旧版未解析而新版重叠的事件对会单独计入 `overlaps_without_old_baseline`。报告按字典序稳定输出，相同字节不受本机时区或当前日期影响。对比最多检查 50,000 个新版重叠对并保留 1,000 对新增冲突，达到上限且还有结果待检查时退出 `2`，汇总是部分结果。
+
+本版覆盖已展开事件的独占资源预检。资源容量、多资源事件、时区改名、ICS/RRULE 自动展开、墙钟固定的结束时间和自动改期留到后续。导出的 UTC 时刻和 TZID 不能单独证明当初采用了哪种锚定语义。
+
+## 构建与验证
+
+源码构建使用 2026-12-22 核实的官方最新通道 `moonc v1.0.0-rc2+ca74ebe6d`。准确版本、二进制及 core 摘要见 [toolchain.json](toolchain.json)。用 [官方工具链](https://www.moonbitlang.com/download/) 和 Python 3.10+ 构建：
+
+```sh
+moon update
+moon fmt --check
+moon check --target js --deny-warn
+python scripts/build.py
+python scripts/verify.py --report-dir verification
+```
+
+若依赖已下载，可加 `--frozen`。若 `moon` 不在 PATH 中，给 `scripts/build.py` 传 `--moon PATH`。Python 对照用 `zoneinfo.ZoneInfo.from_file` 分别读取两份实际 TZif，并逐对穷举比较，独立核对 MoonBit 的 UTC 候选、偏移、时长、冲突集合和退出码。出包前的本机结果与示例 JSON 回执见 [verification](verification/)。

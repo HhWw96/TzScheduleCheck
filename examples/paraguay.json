@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "local-appointment",
+      "resource_id": "room-01",
+      "anchor": "local",
+      "start": "2025-04-01T09:00:00",
+      "duration_seconds": 2700,
+      "tzid": "America/Asuncion"
+    },
+    {
+      "event_id": "utc-reservation",
+      "resource_id": "room-01",
+      "anchor": "utc",
+      "start": "2025-04-01T12:30:00Z",
+      "duration_seconds": 1800,
+      "tzid": "America/Asuncion"
+    }
+  ]
+}

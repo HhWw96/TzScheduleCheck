@@ -1,0 +1,7 @@
+import {
+  "HhWw96/tzschedulecheck" @check,
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")

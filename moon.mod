@@ -1,0 +1,21 @@
+name = "HhWw96/tzschedulecheck"
+
+version = "0.0.1"
+
+readme = "README.md"
+
+description = "Offline preflight for new resource overlaps after an IANA time zone update."
+
+license = "MIT"
+
+repository = "https://github.com/HhWw96/TzScheduleCheck"
+
+keywords = [ "timezone", "tzif", "iana", "scheduling", "dst" ]
+
+preferred_target = "js"
+
+supported_targets = "js"
+
+import {
+  "caijiewei295/tzif-engine@0.1.0",
+}

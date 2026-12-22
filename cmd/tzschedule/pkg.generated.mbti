@@ -1,0 +1,14 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "HhWw96/tzschedulecheck/cmd/tzschedule"
+
+// Values
+
+// Errors
+type CliError
+
+// Types and methods
+type CheckOptions
+
+// Type aliases
+
+// Traits

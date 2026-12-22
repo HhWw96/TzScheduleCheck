@@ -1,0 +1,76 @@
+"""Build, verify, archive, and replay a local 0.0.x delivery."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+from zipfile import ZipFile
+
+from build import ROOT, moon_path, tool_environment
+from package import DIST, package, version_from_project
+
+
+def run(command: list[str], **options) -> subprocess.CompletedProcess:
+    return subprocess.run(command, cwd=ROOT, check=True, **options)
+
+
+def replay_bundle(archive: Path, report_dir: Path, node: str) -> dict[str, int]:
+    outcomes = {}
+    with tempfile.TemporaryDirectory(prefix="tzschedule-runtime-") as scratch:
+        with ZipFile(archive) as installed:
+            installed.extractall(scratch)
+        for fixture, code in {"paraguay": 1, "dst": 2, "pycon-us-2025-tutorials": 0}.items():
+            process = subprocess.run([
+                node, "dist/tzschedule.js", "check",
+                "--old", "examples/tzdb/2024b", "--new", "examples/tzdb/2025a",
+                "--workload", f"examples/{fixture}.json", "--format", "json",
+            ], cwd=scratch, capture_output=True, timeout=30)
+            actual = json.loads(process.stdout)
+            expected = json.loads((report_dir / f"{fixture}.json").read_bytes())
+            if process.returncode != code or process.stderr or actual != expected:
+                raise RuntimeError(f"archived {fixture} CLI result did not match the verified result")
+            outcomes[fixture] = code
+    return outcomes
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--moon")
+    parser.add_argument("--node", default="node")
+    parser.add_argument("--frozen", action="store_true")
+    args = parser.parse_args()
+    moon = moon_path(args.moon)
+    env = tool_environment(moon)
+    base = ROOT / "verification"
+    version = version_from_project()
+    archive_reports = base / "releases" / ("v" + version)
+    frozen = ["--frozen"] if args.frozen else []
+    run([str(moon), "fmt", "--check"], env=env)
+    run([str(moon), "info", "--target", "js", *frozen], env=env)
+    run([sys.executable, "scripts/build.py", "--moon", str(moon), *frozen])
+    with tempfile.TemporaryDirectory(prefix="tzschedule-results-") as scratch:
+        results = Path(scratch)
+        run([sys.executable, "scripts/verify.py", "--node", args.node, "--report-dir", scratch])
+        delivery = package(results)
+        delivery["extracted_bundle_exit_codes"] = replay_bundle(
+            DIST / delivery["runtime"]["file"], results, args.node
+        )
+        compiler = subprocess.check_output([str(moon.parent / ("moonc.exe" if moon.suffix == ".exe" else "moonc")), "-v"], env=env, text=True).strip()
+        delivery["compiler"] = compiler
+        archive_reports.mkdir(parents=True, exist_ok=True)
+        for item in results.glob("*.json"):
+            shutil.copyfile(item, archive_reports / item.name)
+            shutil.copyfile(item, base / item.name)
+        (archive_reports / "delivery.json").write_text(
+            json.dumps(delivery, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+    print(f"Verified local v{version} delivery")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "gap-requires-review",
+      "resource_id": "room-01",
+      "anchor": "local",
+      "start": "2025-03-09T02:30:00",
+      "duration_seconds": 1800,
+      "tzid": "America/New_York"
+    },
+    {
+      "event_id": "fold-requires-choice",
+      "resource_id": "room-01",
+      "anchor": "local",
+      "start": "2025-11-02T01:30:00",
+      "duration_seconds": 1800,
+      "tzid": "America/New_York"
+    },
+    {
+      "event_id": "fold-explicit-later",
+      "resource_id": "room-02",
+      "anchor": "local",
+      "start": "2025-11-02T01:30:00",
+      "duration_seconds": 1800,
+      "tzid": "America/New_York",
+      "fold": "later"
+    }
+  ]
+}
