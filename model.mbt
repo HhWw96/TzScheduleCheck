@@ -1,5 +1,5 @@
 ///|
-pub let version : String = "0.0.1"
+pub let version : String = "0.0.2"
 
 ///|
 pub let max_workload_bytes : Int32 = 4 * 1024 * 1024
@@ -52,12 +52,19 @@ priv enum Start {
 }
 
 ///|
+priv struct Baseline {
+  start : Int64
+  end : Int64
+}
+
+///|
 struct Event {
   id : String
   resource : String
   start : Start
   start_text : String
   duration : Int32
+  baseline : Baseline?
 }
 
 ///|
@@ -124,10 +131,18 @@ priv struct Timing {
 }
 
 ///|
+priv struct BaselineCheck {
+  expected : Baseline
+  observed : Interval?
+  status : String
+}
+
+///|
 struct ComparedEvent {
   event : Event
   old : Timing
   new_ : Timing
+  baseline : BaselineCheck?
 }
 
 ///|

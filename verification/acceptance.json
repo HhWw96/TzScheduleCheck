@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.1",
-  "cli_sha256": "c025e0c9d8a41d8b17fabc34ceba5a0e714070dd8b7b348032ddd054895a84c2",
+  "tool_version": "0.0.2",
+  "cli_sha256": "6aaef8499dfdc5624b3a8ea86bb7d317fc8759cd472c37b47235f7837b912163",
   "node": "v24.13.0",
   "python": "3.12.5",
   "system": "Windows",
   "fixtures": {
     "examples/dst.json": "0fef9ab553fa97f82d2961ad42bd678113a3a88f5a84f9b504eb5d616f3544cb",
     "examples/paraguay.json": "15257099391e7489ee8aed3e1d0c961bac80becd4dff34e49b2e660834890993",
-    "examples/pycon-us-2025-tutorials.json": "4c18f4ab4c591b1d323b446f699d0ee6f6db62e26fc8d9b7a34f72bb17ab2e46",
+    "examples/pycon-us-2025-tutorials.json": "6f64947f19231a142774c599cd09539ced073a99b08587f49d630825b34ac102",
     "examples/tzdb/2024b/manifest.json": "0774dabcc696796e32016eb0d4294a002eb6802ee901a9a7a71fafd2fcf0e32c",
     "examples/tzdb/2024b/zones/America/Asuncion": "3eeb9497c5482d205e6560f22e433aedb5a5e3bc4f31c2747d8fab021bd21737",
     "examples/tzdb/2024b/zones/America/New_York": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9",
@@ -16,7 +16,7 @@
     "examples/tzdb/2025a/zones/America/Asuncion": "dc938d02e787eca6bfc6ae4a3ab72d2a42806ae3dedc14e0d01393040f143542",
     "examples/tzdb/2025a/zones/America/New_York": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9"
   },
-  "checks_passed": 43,
+  "checks_passed": 46,
   "checks": {
     "paraguay_2024b_to_2025a": {
       "exit": 1,
@@ -24,6 +24,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -38,6 +40,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -52,6 +56,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -66,6 +72,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -80,6 +88,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -94,6 +104,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -108,6 +120,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -122,6 +136,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 1,
         "overlaps_without_old_baseline": 0,
@@ -136,6 +152,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -150,6 +168,8 @@
       "summary": {
         "events": 24,
         "resolved_in_both": 24,
+        "baseline_checks_requested": 24,
+        "baseline_checks_matched": 24,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -158,12 +178,54 @@
       },
       "issue_codes": []
     },
+    "recorded_old_interval_confirmed": {
+      "exit": 1,
+      "complete": true,
+      "summary": {
+        "events": 2,
+        "resolved_in_both": 2,
+        "baseline_checks_requested": 1,
+        "baseline_checks_matched": 1,
+        "new_side_overlaps_examined": 1,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 0,
+        "introduced_conflicts": 1,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "recorded_old_end_mismatch_is_incomplete": {
+      "exit": 2,
+      "complete": false,
+      "summary": {
+        "events": 2,
+        "resolved_in_both": 1,
+        "baseline_checks_requested": 1,
+        "baseline_checks_matched": 0,
+        "new_side_overlaps_examined": 1,
+        "persisting_overlaps": 0,
+        "overlaps_without_old_baseline": 1,
+        "introduced_conflicts": 0,
+        "truncated": false
+      },
+      "issue_codes": []
+    },
+    "invalid_recorded_old_interval": {
+      "exit": 2,
+      "complete": false,
+      "summary": null,
+      "issue_codes": [
+        "invalid_workload"
+      ]
+    },
     "dst_gap_and_fold": {
       "exit": 2,
       "complete": false,
       "summary": {
         "events": 3,
         "resolved_in_both": 1,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -178,6 +240,8 @@
       "summary": {
         "events": 5,
         "resolved_in_both": 3,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -192,6 +256,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 1,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 1,
@@ -206,6 +272,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -220,6 +288,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 1,
         "overlaps_without_old_baseline": 0,
@@ -234,6 +304,8 @@
       "summary": {
         "events": 4,
         "resolved_in_both": 4,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 1,
         "overlaps_without_old_baseline": 0,
@@ -248,6 +320,8 @@
       "summary": {
         "events": 160,
         "resolved_in_both": 160,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 146,
         "persisting_overlaps": 127,
         "overlaps_without_old_baseline": 0,
@@ -262,6 +336,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 2,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 1,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -388,6 +464,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -402,6 +480,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -416,6 +496,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -430,6 +512,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -444,6 +528,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -458,6 +544,8 @@
       "summary": {
         "events": 2,
         "resolved_in_both": 0,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,
@@ -472,6 +560,8 @@
       "summary": {
         "events": 400,
         "resolved_in_both": 400,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 50000,
         "persisting_overlaps": 50000,
         "overlaps_without_old_baseline": 0,
@@ -488,6 +578,8 @@
       "summary": {
         "events": 71,
         "resolved_in_both": 71,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 2224,
         "persisting_overlaps": 1224,
         "overlaps_without_old_baseline": 0,
@@ -504,6 +596,8 @@
       "summary": {
         "events": 10000,
         "resolved_in_both": 10000,
+        "baseline_checks_requested": 0,
+        "baseline_checks_matched": 0,
         "new_side_overlaps_examined": 0,
         "persisting_overlaps": 0,
         "overlaps_without_old_baseline": 0,

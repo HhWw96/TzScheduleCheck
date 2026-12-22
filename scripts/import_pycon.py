@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -35,6 +35,10 @@ def import_rows(data: bytes) -> list[dict]:
             "start": start.replace(tzinfo=None).isoformat(timespec="seconds"),
             "duration_seconds": duration,
             "tzid": "America/New_York",
+            "baseline": {
+                "start_utc": start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "end_utc": end.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            },
         })
     return sorted(result, key=lambda row: row["event_id"])
 

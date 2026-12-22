@@ -306,6 +306,26 @@ fn parse_start(
 }
 
 ///|
+fn parse_baseline(
+  fields : Map[String, Json],
+  context : String,
+) -> Baseline? raise InputError {
+  guard fields.get("baseline") is Some(value) else { return None }
+  let scope = "\{context}.baseline"
+  let saved = object(value, scope)
+  fields_only(saved, ["start_utc", "end_utc"], scope)
+  let start = string_field(saved, "start_utc", scope)
+  let end = string_field(saved, "end_utc", scope)
+  match (@tzif.parse_iso_utc(start), @tzif.parse_iso_utc(end)) {
+    (Ok(start), Ok(end)) if end > start => Some({ start, end, })
+    _ =>
+      raise InvalidInput(
+        "\{scope}: expected increasing YYYY-MM-DDTHH:MM:SSZ endpoints",
+      )
+  }
+}
+
+///|
 pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
   let fields = object(
     parse_json(bytes, max_workload_bytes, "workload"),
@@ -328,7 +348,7 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
       fields,
       [
         "event_id", "resource_id", "anchor", "start", "duration_seconds", "tzid",
-        "fold",
+        "fold", "baseline",
       ],
       context,
     )
@@ -357,7 +377,8 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
         "workload: at most \{max_workload_zones} distinct TZIDs",
       )
     }
-    events.push({ id, resource, start, start_text, duration, })
+    let baseline = parse_baseline(fields, context)
+    events.push({ id, resource, start, start_text, duration, baseline, })
   }
   events.sort_by((a, b) => a.id.lexical_compare(b.id))
   let zone_ids : Array[String] = []

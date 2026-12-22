@@ -7,7 +7,11 @@
       "anchor": "local",
       "start": "2025-05-14T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T13:00:00Z",
+        "end_utc": "2025-05-14T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/10",
@@ -15,7 +19,11 @@
       "anchor": "local",
       "start": "2025-05-14T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T17:30:00Z",
+        "end_utc": "2025-05-14T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/11",
@@ -23,7 +31,11 @@
       "anchor": "local",
       "start": "2025-05-14T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T17:30:00Z",
+        "end_utc": "2025-05-14T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/12",
@@ -31,7 +43,11 @@
       "anchor": "local",
       "start": "2025-05-14T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T17:30:00Z",
+        "end_utc": "2025-05-14T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/13",
@@ -39,7 +55,11 @@
       "anchor": "local",
       "start": "2025-05-14T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T17:30:00Z",
+        "end_utc": "2025-05-14T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/14",
@@ -47,7 +67,11 @@
       "anchor": "local",
       "start": "2025-05-15T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T13:00:00Z",
+        "end_utc": "2025-05-15T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/15",
@@ -55,7 +79,11 @@
       "anchor": "local",
       "start": "2025-05-15T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T13:00:00Z",
+        "end_utc": "2025-05-15T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/16",
@@ -63,7 +91,11 @@
       "anchor": "local",
       "start": "2025-05-15T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T13:00:00Z",
+        "end_utc": "2025-05-15T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/17",
@@ -71,7 +103,11 @@
       "anchor": "local",
       "start": "2025-05-15T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T13:00:00Z",
+        "end_utc": "2025-05-15T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/18",
@@ -79,7 +115,11 @@
       "anchor": "local",
       "start": "2025-05-15T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T13:00:00Z",
+        "end_utc": "2025-05-15T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/19",
@@ -87,7 +127,11 @@
       "anchor": "local",
       "start": "2025-05-15T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T13:00:00Z",
+        "end_utc": "2025-05-15T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/2",
@@ -95,7 +139,11 @@
       "anchor": "local",
       "start": "2025-05-14T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T13:00:00Z",
+        "end_utc": "2025-05-14T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/21",
@@ -103,7 +151,11 @@
       "anchor": "local",
       "start": "2025-05-15T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T17:30:00Z",
+        "end_utc": "2025-05-15T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/22",
@@ -111,7 +163,11 @@
       "anchor": "local",
       "start": "2025-05-15T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T17:30:00Z",
+        "end_utc": "2025-05-15T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/23",
@@ -119,7 +175,11 @@
       "anchor": "local",
       "start": "2025-05-15T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T17:30:00Z",
+        "end_utc": "2025-05-15T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/24",
@@ -127,7 +187,11 @@
       "anchor": "local",
       "start": "2025-05-15T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T17:30:00Z",
+        "end_utc": "2025-05-15T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/25",
@@ -135,7 +199,11 @@
       "anchor": "local",
       "start": "2025-05-15T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T17:30:00Z",
+        "end_utc": "2025-05-15T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/26",
@@ -143,7 +211,11 @@
       "anchor": "local",
       "start": "2025-05-15T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-15T17:30:00Z",
+        "end_utc": "2025-05-15T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/3",
@@ -151,7 +223,11 @@
       "anchor": "local",
       "start": "2025-05-14T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T13:00:00Z",
+        "end_utc": "2025-05-14T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/4",
@@ -159,7 +235,11 @@
       "anchor": "local",
       "start": "2025-05-14T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T13:00:00Z",
+        "end_utc": "2025-05-14T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/5",
@@ -167,7 +247,11 @@
       "anchor": "local",
       "start": "2025-05-14T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T13:00:00Z",
+        "end_utc": "2025-05-14T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/6",
@@ -175,7 +259,11 @@
       "anchor": "local",
       "start": "2025-05-14T09:00:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T13:00:00Z",
+        "end_utc": "2025-05-14T16:30:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/8",
@@ -183,7 +271,11 @@
       "anchor": "local",
       "start": "2025-05-14T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T17:30:00Z",
+        "end_utc": "2025-05-14T21:00:00Z"
+      }
     },
     {
       "event_id": "pycon-2025/9",
@@ -191,7 +283,11 @@
       "anchor": "local",
       "start": "2025-05-14T13:30:00",
       "duration_seconds": 12600,
-      "tzid": "America/New_York"
+      "tzid": "America/New_York",
+      "baseline": {
+        "start_utc": "2025-05-14T17:30:00Z",
+        "end_utc": "2025-05-14T21:00:00Z"
+      }
     }
   ]
 }

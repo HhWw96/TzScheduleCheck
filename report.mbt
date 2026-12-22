@@ -101,6 +101,25 @@ fn anchor_json(start : Start) -> (String, String?, String?) {
 }
 
 ///|
+fn baseline_json(baseline : BaselineCheck?) -> Json {
+  match baseline {
+    None => Json::null()
+    Some(item) =>
+      {
+        "status": @json.to_json(item.status),
+        "expected_old": {
+          "start_utc": @json.to_json(utc_text(item.expected.start)),
+          "end_utc": @json.to_json(utc_text(item.expected.end)),
+        },
+        "observed_old": match item.observed {
+          None => Json::null()
+          Some(interval) => interval_json(interval)
+        },
+      }
+  }
+}
+
+///|
 fn compared_event_json(item : ComparedEvent) -> Json {
   let event = item.event
   let (anchor, tzid, fold) = anchor_json(event.start)
@@ -112,6 +131,7 @@ fn compared_event_json(item : ComparedEvent) -> Json {
     "fold": string_or_null(fold),
     "input_start": @json.to_json(event.start_text),
     "duration_seconds": @json.to_json(event.duration),
+    "baseline": baseline_json(item.baseline),
     "old": timing_json(item.old),
     "new": timing_json(item.new_),
     "change": change_json(item),
@@ -172,6 +192,16 @@ fn conflict_json(conflict : Conflict) -> Json {
 ///|
 pub fn CheckResult::report_json(self : CheckResult) -> Json {
   let comparison = self.comparison
+  let mut baselines = 0
+  let mut matched_baselines = 0
+  for item in self.events {
+    if item.baseline is Some(check) {
+      baselines += 1
+      if check.status == "matched" {
+        matched_baselines += 1
+      }
+    }
+  }
   {
     "schema_version": @json.to_json(1),
     "tool_version": @json.to_json(version),
@@ -183,6 +213,8 @@ pub fn CheckResult::report_json(self : CheckResult) -> Json {
     "summary": {
       "events": @json.to_json(self.events.length()),
       "resolved_in_both": @json.to_json(self.resolved_both),
+      "baseline_checks_requested": @json.to_json(baselines),
+      "baseline_checks_matched": @json.to_json(matched_baselines),
       "new_side_overlaps_examined": @json.to_json(comparison.checked),
       "persisting_overlaps": @json.to_json(comparison.persisting),
       "overlaps_without_old_baseline": @json.to_json(

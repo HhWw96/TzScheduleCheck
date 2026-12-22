@@ -299,6 +299,42 @@ fn scan(events : Array[ComparedEvent]) -> Scan {
 }
 
 ///|
+fn check_baseline(
+  timing : Timing,
+  baseline : Baseline?,
+) -> (Timing, BaselineCheck?) {
+  guard baseline is Some(expected) else { return (timing, None) }
+  match timing.interval {
+    None => (timing, Some({ expected, observed: None, status: "unresolved", }))
+    Some(actual) => {
+      let same = actual.start == expected.start && actual.end == expected.end
+      let checked = Some({
+        expected,
+        observed: Some(actual),
+        status: if same {
+          "matched"
+        } else {
+          "mismatch"
+        },
+      })
+      if same {
+        (timing, checked)
+      } else {
+        (
+          blocked(
+            problem(
+              "baseline_mismatch", "old replay differs from the recorded UTC interval",
+            ),
+            timing.candidates,
+          ),
+          checked,
+        )
+      }
+    }
+  }
+}
+
+///|
 pub fn check(
   workload : Workload,
   workload_sha256 : String,
@@ -308,12 +344,15 @@ pub fn check(
   let events : Array[ComparedEvent] = []
   let mut resolved_both = 0
   for event in workload.events {
-    let old = event_timing(event, before)
+    let (old, baseline) = check_baseline(
+      event_timing(event, before),
+      event.baseline,
+    )
     let new_ = event_timing(event, after)
     if old.interval is Some(_) && new_.interval is Some(_) {
       resolved_both += 1
     }
-    events.push({ event, old, new_, })
+    events.push({ event, old, new_, baseline, })
   }
   let comparison = scan(events)
   {

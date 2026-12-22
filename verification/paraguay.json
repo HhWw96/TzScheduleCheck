@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.1",
+  "tool_version": "0.0.2",
   "complete": true,
   "exit_code": 1,
   "workload_sha256": "15257099391e7489ee8aed3e1d0c961bac80becd4dff34e49b2e660834890993",
@@ -31,6 +31,8 @@
   "summary": {
     "events": 2,
     "resolved_in_both": 2,
+    "baseline_checks_requested": 0,
+    "baseline_checks_matched": 0,
     "new_side_overlaps_examined": 1,
     "persisting_overlaps": 0,
     "overlaps_without_old_baseline": 0,
@@ -47,6 +49,7 @@
       "fold": null,
       "input_start": "2025-04-01T09:00:00",
       "duration_seconds": 2700,
+      "baseline": null,
       "old": {
         "status": "unique",
         "utc_candidates": [
@@ -87,6 +90,7 @@
       "fold": null,
       "input_start": "2025-04-01T12:30:00Z",
       "duration_seconds": 1800,
+      "baseline": null,
       "old": {
         "status": "utc",
         "utc_candidates": [
@@ -142,6 +146,7 @@
           "fold": null,
           "input_start": "2025-04-01T09:00:00",
           "duration_seconds": 2700,
+          "baseline": null,
           "old": {
             "status": "unique",
             "utc_candidates": [
@@ -182,6 +187,7 @@
           "fold": null,
           "input_start": "2025-04-01T12:30:00Z",
           "duration_seconds": 1800,
+          "baseline": null,
           "old": {
             "status": "utc",
             "utc_candidates": [

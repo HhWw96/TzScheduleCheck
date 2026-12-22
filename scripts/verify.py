@@ -128,6 +128,24 @@ def check_against_oracle(report: dict, rows: list[dict], old: Path, new: Path) -
         old_interval, new_interval = None, None
         for side, ref in zip(("old", "new"), refs):
             state, points, interval = timing(row, ref)
+            if side == "old":
+                baseline = row.get("baseline")
+                if baseline is None:
+                    assert item["baseline"] is None
+                else:
+                    observed = interval_json(interval)
+                    if interval is None:
+                        status = "unresolved"
+                    elif {key: observed[key] for key in baseline} == baseline:
+                        status = "matched"
+                    else:
+                        status = "mismatch"
+                        state, interval = "baseline_mismatch", None
+                    assert item["baseline"] == {
+                        "status": status,
+                        "expected_old": baseline,
+                        "observed_old": observed,
+                    }
             verdict = item[side]
             assert verdict["status"] == state, (item["event_id"], side, state, verdict)
             assert verdict["utc_candidates"] == [utc_text(p) for p in points], (item["event_id"], side, points, verdict)
@@ -181,6 +199,11 @@ def check_against_oracle(report: dict, rows: list[dict], old: Path, new: Path) -
     assert not report["summary"]["truncated"], report["summary"]
     resolved = sum(old_i is not None and new_i is not None for old_i, new_i in intervals.values())
     assert report["summary"]["resolved_in_both"] == resolved
+    assert report["summary"]["baseline_checks_requested"] == sum("baseline" in row for row in rows)
+    assert report["summary"]["baseline_checks_matched"] == sum(
+        item["baseline"] is not None and item["baseline"]["status"] == "matched"
+        for item in compared.values()
+    )
     assert report["summary"]["new_side_overlaps_examined"] == examined
     assert report["summary"]["persisting_overlaps"] == persisting
     assert report["summary"]["overlaps_without_old_baseline"] == uncertain
@@ -312,6 +335,22 @@ def run_suite(v: Verification) -> dict[str, dict]:
     public_data = (EXAMPLES / "pycon-us-2025-tutorials.json").read_bytes()
     public = v.oracle_case("pycon_public_schedule", json.loads(public_data)["events"], 0, raw=public_data)
     assert public["summary"]["resolved_in_both"] == 24
+    assert public["summary"]["baseline_checks_matched"] == 24
+    matched = {
+        "start_utc": "2025-04-01T13:00:00Z",
+        "end_utc": "2025-04-01T13:45:00Z",
+    }
+    v.oracle_case("recorded_old_interval_confirmed", [{**primary[0], "baseline": matched}, primary[1]], 1)
+    mismatch = v.oracle_case("recorded_old_end_mismatch_is_incomplete", [
+        {**primary[0], "baseline": {**matched, "end_utc": "2025-04-01T13:30:00Z"}},
+        primary[1],
+    ], 2)
+    assert not mismatch["new_conflicts"]
+    assert mismatch["summary"]["overlaps_without_old_baseline"] == 1
+    assert mismatch["events"][0]["baseline"]["observed_old"]["end_utc"] == matched["end_utc"]
+    v.invalid("invalid_recorded_old_interval", case_bytes([
+        {**primary[0], "baseline": {"start_utc": matched["start_utc"], "end_utc": matched["start_utc"]}}
+    ]))
     dst_fixture = fixture("dst.json")
     dst = v.oracle_case("dst_gap_and_fold", dst_fixture, 2, raw=(EXAMPLES / "dst.json").read_bytes())
     states = {x["event_id"]: x["new"]["status"] for x in dst["events"]}
