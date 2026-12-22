@@ -1,5 +1,5 @@
 ///|
-pub let version : String = "0.0.4"
+pub let version : String = "0.0.5"
 
 ///|
 pub let max_workload_bytes : Int32 = 4 * 1024 * 1024
@@ -94,6 +94,7 @@ fn Event::timezone(self : Event, candidate : Bool) -> String? {
 ///|
 pub struct Workload {
   events : Array[Event]
+  input_format : String
   zone_ids : Array[String]
   new_zone_ids : Array[String]
 }
@@ -213,6 +214,7 @@ struct Scan {
 ///|
 pub struct CheckResult {
   workload_sha256 : String
+  input_format : String
   before : Snapshot
   after : Snapshot
   events : Array[ComparedEvent]

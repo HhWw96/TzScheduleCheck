@@ -4,11 +4,11 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-## 获取 v0.0.4
+## 获取 v0.0.5
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.4) 下载 `TzScheduleCheck-0.0.4.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.5) 下载 `TzScheduleCheck-0.0.5.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.4`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.4)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.5`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.5)
 
 ## 运行示例
 
@@ -23,7 +23,8 @@ node dist/tzschedule.js check --old examples/tzdb/2024b --new examples/tzdb/2025
 | 运行用例 | 冲突结果 | 退出码 |
 |---|---|---|
 | `examples/paraguay.json` | 一对新增冲突，`[12:30Z, 12:45Z)` | 1 |
-| `examples/pycon-us-2025-tutorials.json` | 24 条真实教程日程均可解析，零新增冲突 | 0 |
+| `examples/chile.json` | 显式迁移至 Coyhaique 的预约新增一对冲突，重叠 15 分钟 | 1 |
+| `examples/pycon-us-2025-tutorials.json` 与 `.csv` | 24 条公开教程日程均与旧 UTC 区间吻合，零新增冲突 | 0 |
 | `examples/dst.json` | 跳过的时间和未选策略的重复时间需要处理 | 2 |
 
 将 `--format json` 附在命令尾部可获机器可读报告，默认是文本。`node dist/tzschedule.js --help` 显示用法。样本来源、合成和真实数据的边界见 [THIRD_PARTY.md](THIRD_PARTY.md)。本版尚无经维护者确认的真实新增冲突样本。
@@ -61,7 +62,17 @@ node dist/tzschedule.js check --old examples/tzdb/2024b --new examples/tzdb/2025
 - 当地开始时间不存在时记为 `gap`。有多个 UTC 候选时，必须明确提供 `"fold": "earlier"` 或 `"fold": "later"`。报告列出两版各自的全部有效候选。普通时间上的 `fold` 选择不改变结果。
 - 对 `local` 事件，可以用同一 TZID 下、无偏移的 `end` 代替 `duration_seconds`。重复的结束时间用独立的 `end_fold` 选择。夏令时跳时日的 01:30–03:30 墙钟区间可以只经过 1 小时。墙钟结束缺失或重复未选时分别记为 `end_gap`、`end_fold_requires_policy`。两个端点解析后的实际区间仍须大于零且不超过七天。
 - 可选 `baseline` 对象接收旧系统实际保存的 `start_utc` 和 `end_utc`，格式均为带 `Z` 的秒级 ISO 时间。若与旧版回放不符，报告会列预期和观察区间，并把该事件的旧基线判为不可用（退出 2）。请从原系统导出这些值；用待检查工具自行推算不能提供独立证据。
-- ID 区分大小写，`event_id` 在整个文件内唯一。时长为 1–604800 秒。版本 1 支持 1970–2099 年的开始时间、最多 10,000 条实例、64 个不同 TZID 和 4 MiB 输入。请在导出时展开重复日程，保留原始锚定意图和起始时区。
+- ID 区分大小写，`event_id` 在整个文件内唯一。时长为 1–604800 秒。版本 1 支持 1970–2099 年的开始时间、最多 10,000 条实例、每套快照 64 个不同 TZID 和 4 MiB 输入。请在导出时展开重复日程，保留原始锚定意图和起始时区。
+
+### 直接读取 CSV
+
+```sh
+node dist/tzschedule.js check --old examples/tzdb/2024b --new examples/tzdb/2025a --workload examples/pycon-us-2025-tutorials.csv --input-format csv --format json
+```
+
+使用 UTF-8、逗号分隔、首行字段名。支持 BOM、LF 和 CRLF。字段内的逗号需要双引号，双引号本身写成 `""`。每行填写 `event_id`、`resource_id`、`anchor`、`start`，并按与 JSON 相同的规则在 `duration_seconds` 和 `end` 中选一项。可选列为 `tzid`、`fold`、`end_fold`、`new_tzid`、`baseline_start_utc` 和 `baseline_end_utc`。空单元格视为缺省，旧 UTC 起止要一起填写。报告记录输入格式和原文件的 SHA-256。
+
+### 准备时区快照
 
 每套数据是一份 `manifest.json` 加 `zones/` 目录。`zones` 在清单内是从 TZID 到小写 SHA-256 的映射。每个被引用的时区文件必须命中其清单散列：
 
@@ -89,7 +100,7 @@ python scripts/prepare_snapshot.py --release 2024b --zoneinfo path/to/compiled-z
 
 区间定义为 `[start, end)`，相接不视为冲突。固定时长按经过秒数计算，墙钟结束时两版分别解出 UTC 端点。报告的结束偏移取排他终点那一刻的偏移。每对事件在新版重叠、旧版两条都已解析且不重叠，才算新增。旧版未解析而新版重叠的事件对会单独计入 `overlaps_without_old_baseline`。报告按字典序稳定输出，相同字节不受本机时区或当前日期影响。对比最多检查 50,000 个新版重叠对并保留 1,000 对新增冲突，达到上限且还有结果待检查时退出 `2`，汇总是部分结果。
 
-本版覆盖已展开事件的独占资源预检。资源容量、多资源事件、时区改名、ICS/RRULE 自动展开和自动改期留到后续。导出的 UTC 时刻和 TZID 不能单独证明当初采用了哪种锚定语义。
+本版覆盖已展开事件的独占资源预检。资源容量、多资源事件、自动识别时区改名、ICS/RRULE 自动展开和自动改期留到后续。导出的 UTC 时刻和 TZID 不能单独证明当初采用了哪种锚定语义。
 
 ## 构建与验证
 
@@ -103,4 +114,6 @@ python scripts/build.py
 python scripts/verify.py --report-dir verification
 ```
 
-若依赖已下载，可加 `--frozen`。若 `moon` 不在 PATH 中，给 `scripts/build.py` 传 `--moon PATH`。Python 对照用 `zoneinfo.ZoneInfo.from_file` 分别读取两份实际 TZif，并逐对穷举比较，独立核对 MoonBit 的 UTC 候选、偏移、时长、冲突集合和退出码。出包前的本机结果与示例 JSON 回执见 [verification](verification/)。
+若依赖已下载，构建可加 `--frozen`。若 `moon` 不在 PATH 中，给 `scripts/build.py` 传 `--moon PATH`。Python 对照用 `zoneinfo.ZoneInfo.from_file` 分别读取两份实际 TZif，并逐对穷举比较，独立核对 MoonBit 的 UTC 候选、偏移、时长、冲突集合和退出码。
+
+执行 `python scripts/release.py --frozen` 可重复验收、打包并在新解压目录复跑示例。每版生成运行包 `dist/TzScheduleCheck-0.0.x.zip`、源码包 `dist/TzScheduleCheck-0.0.x-source.zip`，以及含测试数、包摘要和复跑退出码的 `verification/releases/v0.0.x/delivery.json`。版本变化见 [CHANGELOG.md](CHANGELOG.md)。

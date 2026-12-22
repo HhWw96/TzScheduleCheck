@@ -44,6 +44,15 @@ fn integer_field(
     Number(_, repr=Some(digits)) => digits
     _ => raise error
   }
+  decimal_value(digits, limit, error)
+}
+
+///|
+fn decimal_value(
+  digits : String,
+  limit : Int32,
+  error : InputError,
+) -> Int32 raise InputError {
   let mut result = 0
   for char in digits {
     if char < '0' || char > '9' {
@@ -393,9 +402,20 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
   fields_only(fields, ["schema_version", "events"], "workload")
   ignore(integer_field(fields, "schema_version", "workload", 1))
   let rows = match field(fields, "events", "workload") {
-    Array(rows) if !rows.is_empty() && rows.length() <= max_events => rows
+    Array(rows) => rows
     _ =>
       raise InvalidInput("workload.events: expected 1 to \{max_events} events")
+  }
+  parse_events(rows, "json")
+}
+
+///|
+fn parse_events(
+  rows : Array[Json],
+  input_format : String,
+) -> Workload raise InputError {
+  if rows.is_empty() || rows.length() > max_events {
+    raise InvalidInput("workload.events: expected 1 to \{max_events} events")
   }
   let events : Array[Event] = []
   let ids : Map[String, Bool] = Map([])
@@ -449,6 +469,7 @@ pub fn parse_workload(bytes : Bytes) -> Workload raise InputError {
   events.sort_by((a, b) => a.id.lexical_compare(b.id))
   {
     events,
+    input_format,
     zone_ids: sorted_zones(zones),
     new_zone_ids: sorted_zones(new_zones),
   }

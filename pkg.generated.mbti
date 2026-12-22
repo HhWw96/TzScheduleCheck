@@ -19,6 +19,8 @@ pub fn parse_manifest(Bytes) -> Manifest raise InputError
 
 pub fn parse_workload(Bytes) -> Workload raise InputError
 
+pub fn parse_workload_csv(Bytes) -> Workload raise InputError
+
 pub fn verify_zone(String, String, Bytes) -> Result[Zone, Problem]
 
 pub let version : String
@@ -32,6 +34,7 @@ pub fn InputError::message(Self) -> String
 // Types and methods
 pub struct CheckResult {
   workload_sha256 : String
+  input_format : String
   before : Snapshot
   after : Snapshot
   events : Array[ComparedEvent]
@@ -68,6 +71,7 @@ pub(all) struct Snapshot {
 
 pub struct Workload {
   events : Array[Event]
+  input_format : String
   zone_ids : Array[String]
   new_zone_ids : Array[String]
 }

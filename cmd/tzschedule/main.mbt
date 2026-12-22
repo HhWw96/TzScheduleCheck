@@ -8,6 +8,7 @@ struct CheckOptions {
   old : String
   new_ : String
   workload : String
+  input_format : String
   json : Bool
 }
 
@@ -15,7 +16,7 @@ struct CheckOptions {
 fn usage() -> String {
   let text =
     #|Usage:
-    #|  tzschedule check --old DIR --new DIR --workload FILE [--format text|json]
+    #|  tzschedule check --old DIR --new DIR --workload FILE [--input-format json|csv] [--format text|json]
     #|  tzschedule --version
     #|
     #|Compare the same frozen schedule against two pinned TZif snapshots.
@@ -33,6 +34,7 @@ fn options(args : ArrayView[String]) -> CheckOptions raise CliError {
   let mut new_ = None
   let mut workload = None
   let mut format = None
+  let mut input_format = None
   let mut at = 1
   while at < args.length() {
     let key = args[at]
@@ -47,6 +49,8 @@ fn options(args : ArrayView[String]) -> CheckOptions raise CliError {
       "--old" if old is None => old = Some(value)
       "--new" if new_ is None => new_ = Some(value)
       "--workload" if workload is None => workload = Some(value)
+      "--input-format" if input_format is None &&
+        (value == "json" || value == "csv") => input_format = Some(value)
       "--format" if format is None && (value == "text" || value == "json") =>
         format = Some(value)
       _ =>
@@ -59,7 +63,13 @@ fn options(args : ArrayView[String]) -> CheckOptions raise CliError {
   }
   match (old, new_, workload) {
     (Some(old), Some(new_), Some(workload)) =>
-      { old, new_, workload, json: format == Some("json"), }
+      {
+        old,
+        new_,
+        workload,
+        input_format: input_format.unwrap_or("json"),
+        json: format == Some("json"),
+      }
     _ =>
       raise ErrorWithCode(
         "bad_arguments", "provide --old, --new, and --workload",
@@ -135,7 +145,13 @@ fn run_check(options : CheckOptions) -> @check.CheckResult raise CliError {
     raise ErrorWithCode("workload_read_error", error)
   }
   let bytes = read.bytes()
-  let workload = @check.parse_workload(bytes) catch {
+  let workload = try {
+    if options.input_format == "csv" {
+      @check.parse_workload_csv(bytes)
+    } else {
+      @check.parse_workload(bytes)
+    }
+  } catch {
     err => raise ErrorWithCode("invalid_workload", err.message())
   }
   let old = load_snapshot(options.old, workload.zones(), "old")

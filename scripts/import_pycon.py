@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
@@ -47,10 +48,21 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--format", choices=("json", "csv"), default="json")
     args = p.parse_args()
     rows = import_rows(args.source.read_bytes())
-    with args.out.open("x", encoding="utf-8", newline="\n") as file:
-        file.write(json.dumps({"schema_version": 1, "events": rows}, indent=2) + "\n")
+    with args.out.open("x", encoding="utf-8", newline="") as file:
+        if args.format == "json":
+            file.write(json.dumps({"schema_version": 1, "events": rows}, indent=2) + "\n")
+        else:
+            keys = ("event_id", "resource_id", "anchor", "start", "duration_seconds", "tzid", "baseline_start_utc", "baseline_end_utc")
+            writer = csv.DictWriter(file, keys)
+            writer.writeheader()
+            for row in rows:
+                flat = dict(row)
+                for key, value in flat.pop("baseline").items():
+                    flat[f"baseline_{key}"] = value
+                writer.writerow(flat)
     print(f"{len(rows)} tutorial bookings")
     return 0
 

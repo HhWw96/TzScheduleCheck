@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.4",
+  "tool_version": "0.0.5",
+  "input_format": "json",
   "complete": true,
   "exit_code": 1,
   "workload_sha256": "c4a81d9c1a25965327a9802e07e8e0b76e26598f901ea61a1a4119cabc75275f",

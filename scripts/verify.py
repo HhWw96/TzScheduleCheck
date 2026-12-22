@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
+from io import StringIO
 from itertools import combinations
 import json
 import os
@@ -33,6 +35,22 @@ def utc_text(point: datetime) -> str:
 
 def case_bytes(rows: list[dict]) -> bytes:
     return (json.dumps({"schema_version": 1, "events": rows}, ensure_ascii=False) + "\n").encode()
+
+
+def csv_bytes(rows: list[dict]) -> bytes:
+    records = StringIO(newline="")
+    fields = (
+        "event_id", "resource_id", "anchor", "start", "duration_seconds", "tzid",
+        "fold", "end", "end_fold", "new_tzid", "baseline_start_utc", "baseline_end_utc",
+    )
+    writer = csv.DictWriter(records, fields)
+    writer.writeheader()
+    for row in rows:
+        flat = dict(row)
+        for key, value in flat.pop("baseline", {}).items():
+            flat[f"baseline_{key}"] = value
+        writer.writerow(flat)
+    return records.getvalue().encode("utf-8")
 
 
 def fixture(name: str) -> list[dict]:
@@ -259,11 +277,12 @@ class Verification:
             timeout=30,
         )
 
-    def raw_case(self, name: str, data: bytes, code: int, old: Path = OLD, new: Path = NEW, env_tz: str | None = None) -> dict:
+    def raw_case(self, name: str, data: bytes, code: int, old: Path = OLD, new: Path = NEW, env_tz: str | None = None, input_format: str = "json") -> dict:
         assert name not in self.results
-        path = self.scratch / "脱敏日程.json"
+        path = self.scratch / f"脱敏日程.{input_format}"
         path.write_bytes(data)
-        process = self.invoke("check", "--old", str(old), "--new", str(new), "--workload", str(path), "--format", "json", env_tz=env_tz)
+        flags = ["--input-format", input_format] if input_format != "json" else []
+        process = self.invoke("check", "--old", str(old), "--new", str(new), "--workload", str(path), "--format", "json", *flags, env_tz=env_tz)
         assert process.returncode == code, (name, process.returncode, process.stderr.decode("utf-8", "replace"), process.stdout[:500])
         assert not process.stderr, (name, process.stderr)
         report = json.loads(process.stdout)
@@ -271,6 +290,7 @@ class Verification:
         assert report["tool_version"] == self.version
         assert report["complete"] == (code != 2)
         if "summary" in report:
+            assert report["input_format"] == input_format
             assert report["workload_sha256"] == sha(data)
             for side, directory in (("old", old), ("new", new)):
                 assert report[side]["manifest_sha256"] == sha((directory / "manifest.json").read_bytes())
@@ -286,14 +306,15 @@ class Verification:
         }
         return report
 
-    def oracle_case(self, name: str, rows: list[dict], code: int, old: Path = OLD, new: Path = NEW, raw: bytes | None = None, env_tz: str | None = None) -> dict:
-        document = raw if raw is not None else case_bytes(rows)
-        report = self.raw_case(name, document, code, old, new, env_tz)
+    def oracle_case(self, name: str, rows: list[dict], code: int, old: Path = OLD, new: Path = NEW, raw: bytes | None = None, env_tz: str | None = None, input_format: str = "json") -> dict:
+        generate = csv_bytes if input_format == "csv" else case_bytes
+        document = raw if raw is not None else generate(rows)
+        report = self.raw_case(name, document, code, old, new, env_tz, input_format)
         check_against_oracle(report, rows, old, new)
         return report
 
-    def invalid(self, name: str, data: bytes, issue: str = "invalid_workload") -> None:
-        report = self.raw_case(name, data, 2)
+    def invalid(self, name: str, data: bytes, issue: str = "invalid_workload", input_format: str = "json") -> None:
+        report = self.raw_case(name, data, 2, input_format=input_format)
         assert report["issues"][0]["code"] == issue and not report["new_conflicts"]
 
     def broken_snapshot(self, name: str, transform, expected: str) -> None:
@@ -361,6 +382,13 @@ def run_suite(v: Verification) -> dict[str, dict]:
     public = v.oracle_case("pycon_public_schedule", json.loads(public_data)["events"], 0, raw=public_data)
     assert public["summary"]["resolved_in_both"] == 24
     assert public["summary"]["baseline_checks_matched"] == 24
+    csv_file = (EXAMPLES / "pycon-us-2025-tutorials.csv").read_bytes()
+    public_csv = v.oracle_case("pycon_public_csv", json.loads(public_data)["events"], 0, raw=csv_file, input_format="csv")
+    assert public_csv["workload_sha256"] != public["workload_sha256"]
+    skip = {"workload_sha256", "input_format"}
+    assert {k: val for k, val in public.items() if k not in skip} == {
+        k: val for k, val in public_csv.items() if k not in skip
+    }
     matched = {
         "start_utc": "2025-04-01T13:00:00Z",
         "end_utc": "2025-04-01T13:45:00Z",
@@ -492,6 +520,23 @@ def run_suite(v: Verification) -> dict[str, dict]:
     v.oracle_case("utc_display_mapping_leaves_utc_fixed", [
         {**chile_rows[1], "tzid": "America/Santiago", "new_tzid": "America/Coyhaique"},
     ], 0, chile_old, chile_new)
+    quoted = [{**row, "resource_id": '会议室, "中文"'} for row in primary]
+    v.oracle_case("csv_bom_quotes_comma_and_final_cell", quoted, 1, raw=b"\xef\xbb\xbf" + csv_bytes(quoted).removesuffix(b"\r\n"), input_format="csv")
+    v.oracle_case("csv_wall_end_mapping_and_utc_baseline", chile_rows, 1, chile_old, chile_new, input_format="csv")
+    header = b"event_id,resource_id,anchor,start,duration_seconds"
+    utf8_start = b"valid,room,utc,2025-05-05T12:30:00Z"
+    for label, bad in {
+        "csv_wrong_width": header + b"\n" + utf8_start,
+        "csv_unknown_header": header + b",extra\n" + utf8_start + b",20,yes",
+        "csv_duplicate_header": header + b",event_id\n" + utf8_start + b",20,dup",
+        "csv_unclosed_quote": header + b'\n"broken,room,utc,2025-05-05T12:30:00Z,30',
+        "csv_junk_after_quote": header + b'\n"closed"oops,room,utc,2025-05-05T12:30:00Z,30',
+        "csv_bare_cr": header + b"\r" + utf8_start + b",30",
+        "csv_half_baseline": header + b",baseline_start_utc\n" + utf8_start + b",30,2025-05-05T12:30:00Z",
+        "csv_duration_not_integer": header + b"\n" + utf8_start + b",1e3",
+        "csv_bad_utf8": header + b"\n" + utf8_start + b",\xff",
+    }.items():
+        v.invalid(label, bad, input_format="csv")
 
     text = v.invoke("check", "--old", str(OLD), "--new", str(NEW), "--workload", str(EXAMPLES / "paraguay.json"))
     assert text.returncode == 1 and "NEW CONFLICTS" in text.stdout.decode()
@@ -502,7 +547,7 @@ def run_suite(v: Verification) -> dict[str, dict]:
     invalid_args = v.invoke("check", "--old", str(OLD), "--old", str(NEW))
     assert invalid_args.returncode == 2 and b"bad_arguments" in invalid_args.stderr
     v.results["cli_exit_and_text_contract"] = {"observed_exit_codes": [text.returncode, help_args.returncode, version.returncode, invalid_args.returncode]}
-    return {"paraguay": main, "pycon-us-2025-tutorials": public, "dst": dst, "chile": chile}
+    return {"paraguay": main, "pycon-us-2025-tutorials": public, "dst": dst, "chile": chile, "pycon-us-2025-tutorials-csv": public_csv}
 
 
 def main() -> int:

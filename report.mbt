@@ -227,6 +227,7 @@ pub fn CheckResult::report_json(self : CheckResult) -> Json {
   {
     "schema_version": @json.to_json(1),
     "tool_version": @json.to_json(version),
+    "input_format": @json.to_json(self.input_format),
     "complete": @json.to_json(self.complete),
     "exit_code": @json.to_json(self.exit_code()),
     "workload_sha256": @json.to_json(self.workload_sha256),

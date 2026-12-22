@@ -23,12 +23,18 @@ def replay_bundle(archive: Path, report_dir: Path, node: str) -> dict[str, int]:
     with tempfile.TemporaryDirectory(prefix="tzschedule-runtime-") as scratch:
         with ZipFile(archive) as installed:
             installed.extractall(scratch)
-        for fixture, code in {"paraguay": 1, "dst": 2, "pycon-us-2025-tutorials": 0, "chile": 1}.items():
+        cases = {"paraguay": 1, "dst": 2, "pycon-us-2025-tutorials": 0, "chile": 1, "pycon-us-2025-tutorials-csv": 0}
+        for fixture, code in cases.items():
             before, after = ("chile-2025a", "chile-2025b") if fixture == "chile" else ("2024b", "2025a")
+            workload = f"examples/{fixture}.json"
+            options = []
+            if fixture.endswith("-csv"):
+                workload = f"examples/{fixture.removesuffix('-csv')}.csv"
+                options = ["--input-format", "csv"]
             process = subprocess.run([
                 node, "dist/tzschedule.js", "check",
                 "--old", f"examples/tzdb/{before}", "--new", f"examples/tzdb/{after}",
-                "--workload", f"examples/{fixture}.json", "--format", "json",
+                "--workload", workload, "--format", "json", *options,
             ], cwd=scratch, capture_output=True, timeout=30)
             actual = json.loads(process.stdout)
             expected = json.loads((report_dir / f"{fixture}.json").read_bytes())

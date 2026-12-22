@@ -425,6 +425,7 @@ pub fn check(
   let comparison = scan(events)
   {
     workload_sha256,
+    input_format: workload.input_format,
     before,
     after,
     events,
