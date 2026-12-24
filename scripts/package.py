@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 SHARED = ("README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json")
-RUNTIME = ("dist/tzschedule.js", "scripts/prepare_snapshot.py", "scripts/import_pycon.py", "scripts/verify.py")
+RUNTIME = ("scripts/build.py", "scripts/consumer.mbt.in", "scripts/consumer_check.py", "dist/tzschedule.js", "scripts/prepare_snapshot.py", "scripts/import_pycon.py", "scripts/verify.py")
 
 
 def sha(data: bytes) -> str:

@@ -4,17 +4,28 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-## 获取 v0.0.7
+## 获取 v0.0.8
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.7) 下载 `TzScheduleCheck-0.0.7.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.8) 下载 `TzScheduleCheck-0.0.8.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.7`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.7)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.8`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.8)
 
 ## 在 MoonBit 中读取结果
 
 `check(...)` 返回的 `CheckResult` 可直接用于业务判断。先读 `exit_code()` 和 `impact().complete`。用 `new_overlaps()` 取得资源、两个预约编号、UTC 起止和重叠秒数。用 `review_issues()` 读取每一侧的失败原因和 UTC 候选。单个预约可能在两版规则中都需要处理。扫描截断是全局状态，单独读 `impact().truncated`。返回列表为独立副本。
 
 本仓库提供本地持续集成入口 `python scripts/ci.py`，执行格式、严格类型检查、MoonBit 测试、构建和 Python 交叉检查。安装工具链、Node 和 Python 后在仓库根目录运行。也可用 `git -c core.hooksPath=scripts/hooks push origin HEAD:main` 仅对本次推送启用检查。该钩子检查当前分支且要求工作区干净。
+
+## 让一个新项目检查升级
+
+从运行包或源码根目录执行以下命令。需要 MoonBit、Node.js 22+ 与 Python 3.10+。
+
+```sh
+moon update
+python scripts/consumer_check.py
+```
+
+脚本在空目录创建独立项目，用 `moon add` 安装本版公开包。示例源码在 `scripts/consumer.mbt.in`，直接调用库读取 JSON 和 CSV，核对全部 8 份结果。检查完整且无新增冲突才继续（CONTINUE），出现新增冲突则改期（RESCHEDULE），信息不全则暂停核对（REVIEW）。这是集成自测，脚本成功说明判定符合预期。实际发布流程应按每份日程的退出码处理，不能用自测进程的退出码替代业务判断。源码发布前用 `--candidate` 检查本地版本。
 
 ## 三步复现一次改期
 

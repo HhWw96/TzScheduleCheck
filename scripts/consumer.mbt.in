@@ -1,0 +1,66 @@
+///|
+/// Read only the pinned fixtures selected by the demonstration driver.
+extern "js" fn read(name : String) -> Bytes =
+  #| (name) => new Uint8Array(process.getBuiltinModule("fs").readFileSync(process.getBuiltinModule("path").join(process.env.TZ_EXAMPLES, name)))
+
+///|
+extern "js" fn sha(data : Bytes) -> String =
+  #| (data) => process.getBuiltinModule("crypto").createHash("sha256").update(data).digest("hex")
+
+///|
+fn load_snapshot(name : String, ids : Array[String]) -> @check.Snapshot raise @check.InputError {
+  let prefix = "tzdb/" + name + "/"
+  let bytes = read(prefix + "manifest.json")
+  let manifest = @check.parse_manifest(bytes)
+  let zones : Map[String, @check.ZoneInput] = Map([])
+  for id in ids {
+    if manifest.expected_hash(id) is Some(expected) {
+      let source = read(prefix + "zones/" + id)
+      let actual = sha(source)
+      zones.set(id, {
+        expected_hash: Some(expected),
+        actual_hash: Some(actual),
+        loaded: @check.verify_zone(expected, actual, source),
+      })
+    }
+  }
+  { manifest, manifest_sha256: sha(bytes), zones }
+}
+
+///|
+fn assess(name : String, old : String, new_ : String, csv : Bool) -> Unit raise @check.InputError {
+  let raw = read(name)
+  let work = if csv { @check.parse_workload_csv(raw) } else { @check.parse_workload(raw) }
+  let result = @check.check(work,sha(raw),load_snapshot(old, work.zones()),
+    load_snapshot(new_, work.zones(candidate=true)))
+  let impact = result.impact()
+  let decision = if !impact.complete { "REVIEW" } else if impact.introduced_conflicts > 0 { "RESCHEDULE" } else { "CONTINUE" }
+  let cases : Array[Json] = result.new_overlaps().map(c => {
+    "resource": @json.to_json(c.resource_id), "left": @json.to_json(c.first_id), "right": @json.to_json(c.second_id),
+    "start": @json.to_json(c.start_utc), "end": @json.to_json(c.end_utc), "seconds": @json.to_json(c.duration_seconds.to_double()),
+  })
+  let reasons : Array[Json] = result.review_issues().map(q => {
+    "event":@json.to_json(q.event_id), "side":@json.to_json(q.side), "reason":@json.to_json(q.code),
+  })
+  let record : Json = {"version":@json.to_json(@check.version), "name":@json.to_json(name),
+    "decision":@json.to_json(decision), "changed":@json.to_json(impact.changed_events),
+    "pairs":Json::array(cases), "issues":Json::array(reasons), "truncated":@json.to_json(impact.truncated),
+    "exit":@json.to_json(result.exit_code()) }
+  println(record.stringify())
+}
+
+///|
+fn main {
+  try {
+    assess("vancouver-control.json","2026a","2026b",false)
+    assess("vancouver-conflict.json","2026a","2026b",false)
+    assess("vancouver-fixed.json","2026a","2026b",false)
+    assess("pycon-us-2025-tutorials.json","2024b","2025a",false)
+    assess("pycon-us-2025-tutorials.csv","2024b","2025a",true)
+    assess("paraguay.json","2024b","2025a",false)
+    assess("chile.json","chile-2025a","chile-2025b",false)
+    assess("dst.json","2024b","2025a",false)
+  } catch {
+    err => abort(err.message())
+  }
+}

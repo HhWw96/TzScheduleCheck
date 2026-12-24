@@ -66,6 +66,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="tzschedule-results-") as scratch:
         results = Path(scratch)
         run([sys.executable, "scripts/verify.py", "--node", args.node, "--report-dir", scratch])
+        from consumer_check import check
+        check(moon, candidate=True, reports=results)
         delivery = package(results)
         delivery["extracted_bundle_exit_codes"] = replay_bundle(
             DIST / delivery["runtime"]["file"], results, args.node
