@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TzScheduleCheck · 时区升级预检</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#142a40;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#10283b;color:white}header div,main{width:min(1100px,93%);margin:auto}header div,.row,nav,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header div{height:64px;font-size:17px;letter-spacing:.3px}header small{margin-left:auto;color:#bfd7db;font-size:12px}
+svg{width:29px;height:29px}main{padding:24px 0 40px}button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #cedae3;border-radius:7px;padding:7px 14px;max-width:100%}button:hover{border-color:#086c67}button[aria-pressed=true]{background:#126864;color:white;border-color:#126864;font-weight:600}
+nav{gap:6px;margin-bottom:18px}nav button{font-size:13px}.row{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:30px;line-height:1.35;margin:7px 0}h2{font-size:17px}small,.dim,summary{color:#526a7b;font-size:13px}.tag{color:#116963;font-weight:650}.signal{border-left:4px solid var(--accent);padding:20px 24px;background:white;border-radius:8px}.signal h1{color:var(--accent)}.num{display:flex;gap:28px}.num strong{display:block;font:600 28px/1.3 ui-monospace,monospace}.num div{min-width:65px}.num div:nth-child(2) strong{color:var(--accent)}
+.panel{background:white;border:1px solid #dde3e8;border-radius:10px;margin-top:16px;padding:20px 24px}.tools{margin:0 0 10px;justify-content:space-between}.tools label{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}select{max-width:min(380px,65vw);font:14px ui-monospace,monospace}
+.legend{display:flex;flex-wrap:wrap;gap:15px;font-size:12px;color:#4f6877}.legend b:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:#0d8078}.legend b:nth-child(2):before{background:#5466b3}.legend b:nth-child(3):before{background:#d7422c}
+.graph{margin:16px 0 4px;overflow:auto}.graph>div{min-width:620px}.line{display:grid;grid-template-columns:160px 1fr;align-items:center;min-height:42px;gap:18px}.line+.line{border-top:1px solid #edf0f4}.line>span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:13px ui-monospace,monospace}.rail{position:relative;height:40px;background:linear-gradient(to right,#e8edf1 1px,transparent 1px) left / 25% 100%;border-right:1px solid #e8edf1}
+.rail i{position:absolute;height:26px;top:7px;border-radius:4px;background:#107f78;color:white;text-align:center;font:normal 12px/26px ui-monospace,monospace;overflow:hidden;white-space:nowrap}.rail i.utc{background:#5566ae}.rail em{position:absolute;background:repeating-linear-gradient(-45deg,#ce3e2d 0 4px,#f4734b 4px 8px);border-radius:2px;inset-block:32px 2px}.period{display:flex;justify-content:space-between;background:#f1f5f8;padding:6px 10px;color:#365569;font-size:12px;font-weight:650;margin-top:10px}.axis{height:17px;position:relative;display:flex;justify-content:space-between;margin:0 0 4px 178px;font:12px ui-monospace,monospace;color:#536979}
+.finding{padding:12px 14px;border-radius:6px;margin-top:10px;background:#f3f7fa;overflow-wrap:anywhere}.finding.alert{color:#99331b;background:#fff1e9}.finding.warn{background:#fff6d9;color:#775100}.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px}.pager button{font-size:12px;padding:4px 10px}button:disabled{opacity:.4;cursor:default}
+details{margin-top:16px;color:#52687b;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere}.hint{font-size:13px;color:#556a7c;margin-top:12px}#provenance{max-width:100%}
+@media(max-width:750px){main{padding:14px 0}header div{font-size:15px;gap:6px;height:54px}header small{font-size:10px}nav button{padding:6px 9px}.panel,.signal{padding:15px}h1{font-size:23px}.num{gap:18px}.num strong{font-size:24px}.num small{font-size:12px}.tools label{flex-wrap:wrap}.graph>div{min-width:0}.line{grid-template-columns:86px minmax(0,1fr);gap:7px}.line>span{font-size:11px}.rail i{color:transparent}.axis{margin-left:93px;font-size:10px}.axis span:not(:first-child):not(:last-child){display:none}.legend{gap:8px}}
+@media print{nav,.pager,header small{display:none}body{background:white}.graph>div{min-width:0}*{print-color-adjust:exact}.panel{break-inside:avoid}}
+</style>
+<header><div><svg viewBox="0 0 32 32" fill="none" stroke="#69e3cc" stroke-width="2.4"><circle cx="16" cy="16" r="13"/><path d="M16 7v10l7 3M2 8l5-5m18 0 5 5"/></svg><b>TzScheduleCheck</b><small id="version"></small></div></header>
+<main>
+<nav aria-label="切换案例" id="nav"></nav>
+<section class="row signal" aria-live="polite">
+<div><div class="tag" id="provenance"></div><h1 id="status"></h1><p id="message"></p></div>
+<div class="num"><div><small>时间变化 · 笔</small><strong id="changed"></strong></div><div><small>新增冲突 · 对</small><strong id="pairs"></strong></div><div><small>待确认 · 笔</small><strong id="unresolved"></strong></div></div>
+</section>
+<section class="panel">
+<div class="tools"><h2>资源占用时间轴</h2><label>资源<select id="room"></select></label></div>
+<div class="row"><div class="legend"><b>当地时间固定</b><b>UTC 固定</b><b>新增重叠</b></div><small id="range"></small></div>
+<div class="graph" tabindex="0" aria-label="两版 UTC 时段对照，可横向滚动"><div id="plot"></div></div>
+<div class="pager" id="pager"></div>
+<div class="hint">横轴为协调世界时（UTC）。首尾相接不计为重叠。顶部数字覆盖整份日程，下方仅显示所选资源。</div>
+<div id="findings"></div>
+</section>
+<details><summary>数据来源与核对信息</summary><div id="proof"></div></details>
+</main>
+<script>
+'use strict';
+const reports=/*REPORT_DATA*/null;
+const $=id=>document.getElementById(id)
+const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n}
+const fmt=(n)=>new Date(n).toISOString().slice(11,19).replace(/:00$/,'')
+const full=x=>x.replace('T',' ').replace('Z','')
+const timeOf=x=>x.slice(11,19).replace(/:00$/,'')
+let report,page=0
+function select(index){
+ report=reports[index];page=0
+ const s=report.summary
+ Array.from($('nav').children).forEach((e,i)=>e.setAttribute('aria-pressed',String(i===index)))
+ document.body.style.setProperty('--accent',['#096c60','#b43b21','#926010'][report.exit])
+ $('version').textContent='离线报告  /  v'+report.version
+ $('provenance').textContent=report.source+'　·　'+report.old+' → '+report.next
+ $('status').textContent=['未发现新增冲突','发现新增冲突','检查未完成'][report.exit]
+ $('message').textContent=s.truncated?'达到扫描上限，仅列已发现的结果。请缩小检查范围后复核。':
+ [s.persisting_overlaps?'既有冲突仍需处理。':'检查完整。可继续升级流程。','请协调重叠的预约，改期后再次检查。','请核对时间或补全数据后重新检查。'][report.exit]
+ $('changed').textContent=s.changed_events
+ $('pairs').textContent=(s.truncated?'≥ ':'')+s.introduced_conflicts
+ $('unresolved').textContent=s.unresolved_events
+ $('room').replaceChildren()
+ for(const id of new Set(report.events.map(e=>e.resource)))$('room').add(new Option(id,id))
+ const focus=report.pairs[0]?.resource??report.events.find(e=>e.issues.length)?.resource
+ if(focus!==undefined)$('room').value=focus
+ $('proof').replaceChildren(el('p','',report.source+'　·　'+s.events+' 笔预约，已发现 '+s.persisting_overlaps+' 对原有重叠。退出码 '+report.exit+'。'),
+ el('pre','','SHA-256  '+report.digest),el('p','',reports.length>1?'PyCon 教程来自公开日程。其余案例使用真实时区规则和模拟预约，详情见发行包 THIRD_PARTY.md。':'本地文件由用户提供。对外分享前请核对标识符与时间信息。'))
+ draw()
+}
+function draw(){
+ const key=$('room').value,rows=report.events.filter(e=>e.resource===key)
+ const hits=report.pairs.filter(p=>p.resource===key)
+ const highlight=new Set(hits.flatMap(p=>p.ids))
+ rows.sort((a,b)=>Number(highlight.has(b.id))-Number(highlight.has(a.id))||a.id.localeCompare(b.id))
+ const visible=rows.slice(page*12,page*12+12)
+ const plot=$('plot'),notes=$('findings'),pager=$('pager')
+ plot.replaceChildren();notes.replaceChildren();pager.replaceChildren()
+ const times=visible.flatMap(e=>[e.old,e.next]).filter(Boolean).flatMap(t=>[Date.parse(t.start_utc),Date.parse(t.end_utc)])
+ const lo=Math.min(...times),hi=Math.max(...times)
+ const step=([1,5,15,30,60,300,600,900,1800,3600,7200,14400,28800,43200,86400,604800].find(s=>s*6000>=hi-lo)||Math.ceil((hi-lo)/432000000)*86400)*1000
+ const start=Math.floor(lo/step)*step,end=Math.ceil(hi/step)*step
+ const ticks=Math.round((end-start)/step)
+ $('range').textContent=times.length?full(new Date(start).toISOString().replace('.000',''))+' – '+full(new Date(end).toISOString().replace('.000',''))+' UTC':'无可确定的时间区间'
+ const pct=v=>100*v/(end-start)+'%'
+ if(times.length){
+   const axis=el('div','axis')
+   for(let i=0;i<=ticks;i++){
+     const v=start+i*step
+     const label=el('span','',end-start>=86400000?new Date(v).toISOString().slice(5,10)+' '+fmt(v):fmt(v))
+     label.style.position='absolute'
+     label.style.left=pct(v-start)
+     label.style.transform='translateX('+(i===0?0:i===ticks?-100:-50)+'%)'
+     axis.append(label)
+   }
+   plot.append(axis)
+ }
+ for(const [side,label] of [['old','升级前'],['next','升级后']]){
+   const group=el('div','period',label+'　'+report[side])
+   group.append(el('span','','UTC'));plot.append(group)
+   for(const e of visible){
+     const lane=el('div','line'),name=el('span','',e.id),rail=el('div','rail'),t=e[side]
+     name.title=e.id
+     if(ticks)rail.style.backgroundSize=pct(step)+' 100%'
+     if(t){
+       const a=Date.parse(t.start_utc),b=Date.parse(t.end_utc)
+       const bar=el('i',e.anchor==='utc'?'utc':'',timeOf(t.start_utc)+'–'+timeOf(t.end_utc))
+       bar.title=e.id+'  '+full(t.start_utc)+' – '+full(t.end_utc)+' UTC'
+       bar.style.left=pct(a-start);bar.style.width=pct(b-a)
+       if((b-a)/(end-start)<.17)bar.textContent=''
+       rail.append(bar)
+       if(side==='next')for(const hit of hits.filter(h=>h.ids.includes(e.id))){
+         const mark=el('em','')
+         mark.style.left=pct(Date.parse(hit.start_utc)-start);mark.style.width=pct(hit.duration_seconds*1000)
+         mark.title=bar.title+' · 重叠 '+hit.duration_seconds+' 秒'
+         rail.append(mark)
+       }
+     }else rail.append(el('small','','待确认'))
+     lane.append(name,rail);plot.append(lane)
+   }
+ }
+ if(rows.length>12){
+   const btn=(label,delta,disable)=>{const b=el('button','',label);b.disabled=disable;b.onclick=()=>{page+=delta;draw()};return b}
+   pager.append(btn('上一页',-1,!page),el('span','',page+1+' / '+Math.ceil(rows.length/12)),btn('下一页',1,(page+1)*12>=rows.length))
+ }
+ for(const h of hits){
+   const duration=h.duration_seconds%60?h.duration_seconds+' 秒':h.duration_seconds/60+' 分钟'
+   notes.append(el('div','finding alert',h.ids.join(' × ')+'　重叠 '+duration+'　'+full(h.start_utc)+' – '+full(h.end_utc)+' UTC'))
+ }
+ for(const e of visible)for(const [i,reason,candidates] of e.issues){
+   const desc={fold_requires_policy:'同一时间出现两次，请指定先后',gap:'当地时钟跳过了此时刻',baseline_mismatch:'旧系统记录与回放不符'}[reason]||reason
+   notes.append(el('div','finding warn',e.id+' · '+(i?'升级后':'升级前')+'　'+desc+'　'+candidates.join(' / ')))
+ }
+ const details=el('details','')
+ details.append(el('summary','','查看本页预约的准确起止时间'))
+ for(const e of visible){
+   const interval=t=>t?full(t.start_utc)+' – '+full(t.end_utc)+' UTC':'待确认'
+   details.append(el('div','finding',e.id+' · '+(e.anchor==='utc'?'UTC':e.zone)+'　'+interval(e.old)+'　→　'+interval(e.next)))
+ }
+ notes.append(details)
+}
+reports.forEach((r,i)=>{const b=el('button','',r.label);b.onclick=()=>select(i);$('nav').append(b)})
+$('room').onchange=()=>{page=0;draw()}
+select(reports.length>1?1:0)
+</script>
+</html>

@@ -4,11 +4,11 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-## 获取 v0.0.8
+## 获取 v0.0.9
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.8) 下载 `TzScheduleCheck-0.0.8.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.9) 下载 `TzScheduleCheck-0.0.9.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.8`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.8)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.9`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.9)
 
 ## 在 MoonBit 中读取结果
 
@@ -26,6 +26,17 @@ python scripts/consumer_check.py
 ```
 
 脚本在空目录创建独立项目，用 `moon add` 安装本版公开包。示例源码在 `scripts/consumer.mbt.in`，直接调用库读取 JSON 和 CSV，核对全部 8 份结果。检查完整且无新增冲突才继续（CONTINUE），出现新增冲突则改期（RESCHEDULE），信息不全则暂停核对（REVIEW）。这是集成自测，脚本成功说明判定符合预期。实际发布流程应按每份日程的退出码处理，不能用自测进程的退出码替代业务判断。源码发布前用 `--candidate` 检查本地版本。
+
+## 打开离线报告
+
+解压运行包，双击 `dist/review.html`。依次点“原始日程”“加入占用”“改期复检”，对照 UTC 时间轴上的橙色重叠标记。“公开日程”可按资源切换，“待确认”展示夏令时造成的歧义。顶部汇总覆盖整份日程，时间轴按资源显示。所有数字取自 MoonBit 的检查结果。
+
+```sh
+node scripts/report.mjs --demo demo.html
+node scripts/report.mjs verification/paraguay.json local.html
+```
+
+第二条命令也可读取自行保存的 `--format json` 报告（v0.0.6 及以上，需含 summary）。HTML 包含预约标识、资源和时间，分享前请检查数据。输入错到无法生成日程摘要时，先在命令行处理。
 
 ## 三步复现一次改期
 

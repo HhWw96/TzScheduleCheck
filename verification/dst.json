@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.8",
+  "tool_version": "0.0.9",
   "input_format": "json",
   "complete": false,
   "exit_code": 2,

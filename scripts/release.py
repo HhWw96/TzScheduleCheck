@@ -68,7 +68,7 @@ def main() -> int:
         run([sys.executable, "scripts/verify.py", "--node", args.node, "--report-dir", scratch])
         from consumer_check import check
         check(moon, candidate=True, reports=results)
-        delivery = package(results)
+        delivery = package(results, args.node)
         delivery["extracted_bundle_exit_codes"] = replay_bundle(
             DIST / delivery["runtime"]["file"], results, args.node
         )

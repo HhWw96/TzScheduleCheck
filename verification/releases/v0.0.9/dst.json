@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.0.9",
+  "input_format": "json",
+  "complete": false,
+  "exit_code": 2,
+  "workload_sha256": "0fef9ab553fa97f82d2961ad42bd678113a3a88f5a84f9b504eb5d616f3544cb",
+  "old": {
+    "release": "2024b",
+    "manifest_sha256": "0774dabcc696796e32016eb0d4294a002eb6802ee901a9a7a71fafd2fcf0e32c",
+    "zones_used": [
+      {
+        "tzid": "America/New_York",
+        "expected_sha256": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9",
+        "actual_sha256": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9",
+        "problem": null
+      }
+    ]
+  },
+  "new": {
+    "release": "2025a",
+    "manifest_sha256": "85726e7b39d9d45772552583a702d5df1993b77bd9106bb4fd51f45fd8625659",
+    "zones_used": [
+      {
+        "tzid": "America/New_York",
+        "expected_sha256": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9",
+        "actual_sha256": "d7f2206b3a45989fc9ad63d558922532fa7352280d5f87176bf1db79cb1d1fa9",
+        "problem": null
+      }
+    ]
+  },
+  "summary": {
+    "events": 3,
+    "resolved_in_both": 1,
+    "changed_events": 0,
+    "unresolved_events": 2,
+    "baseline_checks_requested": 0,
+    "baseline_checks_matched": 0,
+    "new_side_overlaps_examined": 0,
+    "persisting_overlaps": 0,
+    "overlaps_without_old_baseline": 0,
+    "introduced_conflicts": 0,
+    "truncated": false
+  },
+  "issues": [],
+  "events": [
+    {
+      "event_id": "fold-explicit-later",
+      "resource_id": "room-02",
+      "anchor": "local",
+      "tzid": "America/New_York",
+      "new_tzid": "America/New_York",
+      "fold": "later",
+      "input_start": "2025-11-02T01:30:00",
+      "end_mode": "elapsed",
+      "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
+      "baseline": null,
+      "old": {
+        "status": "fold_later",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-11-02T07:00:00Z"
+        ],
+        "utc_candidates": [
+          "2025-11-02T05:30:00Z",
+          "2025-11-02T06:30:00Z"
+        ],
+        "interval": {
+          "start_utc": "2025-11-02T06:30:00Z",
+          "end_utc": "2025-11-02T07:00:00Z",
+          "start_offset_seconds": -18000,
+          "end_offset_seconds": -18000
+        },
+        "problem": null
+      },
+      "new": {
+        "status": "fold_later",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-11-02T07:00:00Z"
+        ],
+        "utc_candidates": [
+          "2025-11-02T05:30:00Z",
+          "2025-11-02T06:30:00Z"
+        ],
+        "interval": {
+          "start_utc": "2025-11-02T06:30:00Z",
+          "end_utc": "2025-11-02T07:00:00Z",
+          "start_offset_seconds": -18000,
+          "end_offset_seconds": -18000
+        },
+        "problem": null
+      },
+      "change": {
+        "start_shift_seconds": 0,
+        "start_offset_delta_seconds": 0,
+        "end_offset_delta_seconds": 0
+      }
+    },
+    {
+      "event_id": "fold-requires-choice",
+      "resource_id": "room-01",
+      "anchor": "local",
+      "tzid": "America/New_York",
+      "new_tzid": "America/New_York",
+      "fold": null,
+      "input_start": "2025-11-02T01:30:00",
+      "end_mode": "elapsed",
+      "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
+      "baseline": null,
+      "old": {
+        "status": "fold_requires_policy",
+        "end_status": "not_evaluated",
+        "utc_end_candidates": [],
+        "utc_candidates": [
+          "2025-11-02T05:30:00Z",
+          "2025-11-02T06:30:00Z"
+        ],
+        "interval": null,
+        "problem": {
+          "code": "fold_requires_policy",
+          "detail": "select earlier or later for this repeated time"
+        }
+      },
+      "new": {
+        "status": "fold_requires_policy",
+        "end_status": "not_evaluated",
+        "utc_end_candidates": [],
+        "utc_candidates": [
+          "2025-11-02T05:30:00Z",
+          "2025-11-02T06:30:00Z"
+        ],
+        "interval": null,
+        "problem": {
+          "code": "fold_requires_policy",
+          "detail": "select earlier or later for this repeated time"
+        }
+      },
+      "change": null
+    },
+    {
+      "event_id": "gap-requires-review",
+      "resource_id": "room-01",
+      "anchor": "local",
+      "tzid": "America/New_York",
+      "new_tzid": "America/New_York",
+      "fold": null,
+      "input_start": "2025-03-09T02:30:00",
+      "end_mode": "elapsed",
+      "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
+      "baseline": null,
+      "old": {
+        "status": "gap",
+        "end_status": "not_evaluated",
+        "utc_end_candidates": [],
+        "utc_candidates": [],
+        "interval": null,
+        "problem": {
+          "code": "gap",
+          "detail": "the local clock skips this time"
+        }
+      },
+      "new": {
+        "status": "gap",
+        "end_status": "not_evaluated",
+        "utc_end_candidates": [],
+        "utc_candidates": [],
+        "interval": null,
+        "problem": {
+          "code": "gap",
+          "detail": "the local clock skips this time"
+        }
+      },
+      "change": null
+    }
+  ],
+  "new_conflicts": []
+}

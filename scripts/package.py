@@ -7,12 +7,13 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 SHARED = ("README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json")
-RUNTIME = ("scripts/build.py", "scripts/consumer.mbt.in", "scripts/consumer_check.py", "dist/tzschedule.js", "scripts/prepare_snapshot.py", "scripts/import_pycon.py", "scripts/verify.py")
+RUNTIME = ("scripts/report.mjs", "scripts/timeline.html", "dist/review.html", "scripts/build.py", "scripts/consumer.mbt.in", "scripts/consumer_check.py", "dist/tzschedule.js", "scripts/prepare_snapshot.py", "scripts/import_pycon.py", "scripts/verify.py")
 
 
 def sha(data: bytes) -> str:
@@ -64,7 +65,8 @@ def write_zip(path: Path, data: dict[str, bytes]) -> dict:
     return {"file": path.name, "sha256": digest, "files": len(data)}
 
 
-def package(report_dir: Path) -> dict:
+def package(report_dir: Path, node: str = "node") -> dict:
+    subprocess.run([node, "scripts/report.mjs", "--demo", "dist/review.html", str(report_dir.resolve())], cwd=ROOT, check=True)
     version = version_from_project()
     shared = {name: (ROOT / name).read_bytes() for name in SHARED}
     for directory in ("examples", "licenses"):
