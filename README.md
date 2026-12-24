@@ -4,11 +4,30 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-## 获取 v0.0.5
+## 获取 v0.0.6
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.5) 下载 `TzScheduleCheck-0.0.5.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.6) 下载 `TzScheduleCheck-0.0.6.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.5`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.5)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.6`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.6)
+
+## 三步复现一次改期
+
+2026 年加拿大不列颠哥伦比亚省取消秋季回拨。用两版真实时区数据回放一组**模拟场地预约**。两场按当地时间固定的活动都提前了一个小时，仍然首尾相接。再加入一笔固定 UTC 的占用，才产生重叠。数据与假设见 [来源说明](THIRD_PARTY.md)。
+
+```sh
+node dist/tzschedule.js check --old examples/tzdb/2026a --new examples/tzdb/2026b --workload examples/vancouver-control.json
+node dist/tzschedule.js check --old examples/tzdb/2026a --new examples/tzdb/2026b --workload examples/vancouver-conflict.json
+node dist/tzschedule.js check --old examples/tzdb/2026a --new examples/tzdb/2026b --workload examples/vancouver-fixed.json
+```
+
+| 输入 | 固定 UTC 占用 | UTC 区间变化 | 新增冲突 | 退出码 |
+|---|---|---|---|---|
+| control | 无 | 2 笔 | 0 对 | 0 |
+| conflict | 18:00–18:30 | 2 笔 | 1 对，18:15–18:30 | 1 |
+| fixed | 17:45–18:15 | 2 笔 | 0 对 | 0 |
+
+三个输入都是独立检查。改期由人完成，工具只做复检。第二条命令返回 1 符合预期。真实工作负载另用 PyCon 的 24 场公开教程作对照。
+JSON 的 `summary.changed_events` 仅统计两侧均可判定且 UTC 起点或终点发生变化的预约，每笔只计一次。显示偏移变化不算 UTC 位移。`unresolved_events` 统计无法在两侧完成判定的预约。即使它为零，扫描截断时也会返回 `complete=false` 和退出码 2，此时数字仅为已查到的结果。
 
 ## 运行示例
 
@@ -104,7 +123,7 @@ python scripts/prepare_snapshot.py --release 2024b --zoneinfo path/to/compiled-z
 
 ## 构建与验证
 
-源码构建使用 2026-12-22 核实的官方最新通道 `moonc v1.0.0-rc2+ca74ebe6d`。准确版本、二进制及 core 摘要见 [toolchain.json](toolchain.json)。用 [官方工具链](https://www.moonbitlang.com/download/) 和 Python 3.10+ 构建：
+源码构建使用 2026-12-24 核实的官方最新通道 `moonc v1.0.0-rc3+59b6157b9`。准确版本、二进制及 core 摘要见 [toolchain.json](toolchain.json)。用 [官方工具链](https://www.moonbitlang.com/download/) 和 Python 3.10+ 构建：
 
 ```sh
 moon update

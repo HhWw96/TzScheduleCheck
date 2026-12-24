@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "HhWw96/tzschedulecheck"
 
 import {
@@ -43,12 +43,21 @@ pub struct CheckResult {
   resolved_both : Int32
 }
 pub fn CheckResult::exit_code(Self) -> Int32
+pub fn CheckResult::impact(Self) -> Impact
 pub fn CheckResult::report_json(Self) -> @json.Json
 pub fn CheckResult::report_text(Self) -> String
 
 type ComparedEvent
 
 type Event
+
+pub struct Impact {
+  changed_events : Int32
+  unresolved_events : Int32
+  introduced_conflicts : Int32
+  truncated : Bool
+  complete : Bool
+}
 
 pub struct Manifest {
   release : String

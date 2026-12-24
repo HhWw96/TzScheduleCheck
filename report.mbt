@@ -214,6 +214,7 @@ fn conflict_json(conflict : Conflict) -> Json {
 ///|
 pub fn CheckResult::report_json(self : CheckResult) -> Json {
   let comparison = self.comparison
+  let impact = self.impact()
   let mut baselines = 0
   let mut matched_baselines = 0
   for item in self.events {
@@ -236,6 +237,8 @@ pub fn CheckResult::report_json(self : CheckResult) -> Json {
     "summary": {
       "events": @json.to_json(self.events.length()),
       "resolved_in_both": @json.to_json(self.resolved_both),
+      "changed_events": @json.to_json(impact.changed_events),
+      "unresolved_events": @json.to_json(impact.unresolved_events),
       "baseline_checks_requested": @json.to_json(baselines),
       "baseline_checks_matched": @json.to_json(matched_baselines),
       "new_side_overlaps_examined": @json.to_json(comparison.checked),
@@ -243,7 +246,7 @@ pub fn CheckResult::report_json(self : CheckResult) -> Json {
       "overlaps_without_old_baseline": @json.to_json(
         comparison.unknown_baseline,
       ),
-      "introduced_conflicts": @json.to_json(comparison.conflicts.length()),
+      "introduced_conflicts": @json.to_json(impact.introduced_conflicts),
       "truncated": @json.to_json(comparison.truncated),
     },
     "issues": Json::array(
@@ -290,6 +293,7 @@ fn show_event(report : StringBuilder, event : ComparedEvent) -> Unit {
 pub fn CheckResult::report_text(self : CheckResult) -> String {
   let out = StringBuilder()
   let comparison = self.comparison
+  let impact = self.impact()
   let verdict = match self.exit_code() {
     0 => "PASS"
     1 => "NEW CONFLICTS"
@@ -300,6 +304,9 @@ pub fn CheckResult::report_text(self : CheckResult) -> String {
   )
   out.write_string(
     "\{self.resolved_both}/\{self.events.length()} events resolved in both; \{comparison.conflicts.length()} confirmed new conflict(s), \{comparison.persisting} persisting, \{comparison.unknown_baseline} new-side overlap(s) without a usable old baseline.\n",
+  )
+  out.write_string(
+    "UTC intervals changed: \{impact.changed_events}; unresolved events: \{impact.unresolved_events}; complete: \{impact.complete}.\n",
   )
   if comparison.truncated {
     out.write_string(

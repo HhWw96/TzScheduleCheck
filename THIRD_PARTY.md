@@ -9,3 +9,8 @@
 - `examples/tzdb/chile-2025a` 的 Santiago 文件来自同一 `tzdata==2025.1` wheel。`chile-2025b` 的 Santiago 和 Coyhaique 来自 `tzdata==2025.2`，wheel SHA-256 为 `1a403fada01ff9221ca8044d701868fa132215d84beb92242d9acd2147f667a8`。IANA 2025b 为 Aysén 新增 Coyhaique。`examples/chile.json` 使用这次真实规则变更和合成预约。 [IANA 2025b NEWS](https://data.iana.org/time-zones/tzdb-2025b/NEWS) · [2025.2 wheel](https://pypi.org/pypi/tzdata/2025.2/json)
 
 验证使用 Python 标准库 `zoneinfo`，它不会被打包进运行程序。[Python 文档](https://docs.python.org/3.12/library/zoneinfo.html)
+
+## 温哥华模拟案例
+
+- America/Vancouver 来自 [tzdata 2026.1](https://pypi.org/project/tzdata/2026.1/) 和 [2026.2](https://pypi.org/project/tzdata/2026.2/) 的 Python wheel。SHA-256 分别为 `4b1d2be7ac37ceafd7327b961aa3a54e467efbdb563a23655fbfe0d39cfc42a9` 和 `bbe9af844f658da81a5f95019480da3a89415801f6cc966806612cc7169bffe7`。对应 IANA 2026a 和 2026b，见 [官方规则变更](https://data.iana.org/time-zones/tzdb/NEWS)。每个区文件摘要在相应 manifest.json。许可见 licenses 下的 tzdb 和 python-tzdata 文件。
+- [活动一](https://vpl.bibliocommons.com/v2/events/6a613a4e4523092f0031e805)与[活动二](https://vpl.bibliocommons.com/v2/events/6a613a7de9de6536001d97f1)的公开索引启发了相邻场次的设计。原站详情未能直接复查，三个 vancouver 文件均按模拟案例处理。场地独占、当地时间固定、UTC 占用、改期和全部编号均为模型设定。未使用场馆内部数据，无场馆事故或采用声明。

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.5",
+  "tool_version": "0.0.6",
   "input_format": "csv",
   "complete": true,
   "exit_code": 0,
@@ -32,6 +32,8 @@
   "summary": {
     "events": 24,
     "resolved_in_both": 24,
+    "changed_events": 0,
+    "unresolved_events": 0,
     "baseline_checks_requested": 24,
     "baseline_checks_matched": 24,
     "new_side_overlaps_examined": 0,

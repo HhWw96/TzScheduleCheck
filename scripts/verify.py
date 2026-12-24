@@ -242,6 +242,10 @@ def check_against_oracle(report: dict, rows: list[dict], old: Path, new: Path) -
     assert not report["summary"]["truncated"], report["summary"]
     resolved = sum(old_i is not None and new_i is not None for old_i, new_i in intervals.values())
     assert report["summary"]["resolved_in_both"] == resolved
+    assert report["summary"]["unresolved_events"] == len(rows) - resolved
+    assert report["summary"]["changed_events"] == sum(
+        a is not None and b is not None and a[:2] != b[:2] for a, b in intervals.values()
+    )
     assert report["summary"]["baseline_checks_requested"] == sum("baseline" in row for row in rows)
     assert report["summary"]["baseline_checks_matched"] == sum(
         item["baseline"] is not None and item["baseline"]["status"] == "matched"
@@ -408,7 +412,7 @@ def run_suite(v: Verification) -> dict[str, dict]:
     dst = v.oracle_case("dst_gap_and_fold", dst_fixture, 2, raw=(EXAMPLES / "dst.json").read_bytes())
     states = {x["event_id"]: x["new"]["status"] for x in dst["events"]}
     assert states == {"gap-requires-review": "gap", "fold-requires-choice": "fold_requires_policy", "fold-explicit-later": "fold_later"}
-    v.oracle_case("confirmed_pair_survives_unrelated_gap", primary + dst_fixture, 2)
+    both = v.oracle_case("confirmed_pair_survives_unrelated_gap", primary + dst_fixture, 2)
 
     before = event("old-clock-fold", "same-resource", "2025-03-22T23:30:00", 1200, asu)
     fixed = event("fixed-space", "same-resource", "2025-03-23T02:35:00Z", 600)
@@ -547,7 +551,28 @@ def run_suite(v: Verification) -> dict[str, dict]:
     invalid_args = v.invoke("check", "--old", str(OLD), "--old", str(NEW))
     assert invalid_args.returncode == 2 and b"bad_arguments" in invalid_args.stderr
     v.results["cli_exit_and_text_contract"] = {"observed_exit_codes": [text.returncode, help_args.returncode, version.returncode, invalid_args.returncode]}
-    return {"paraguay": main, "pycon-us-2025-tutorials": public, "dst": dst, "chile": chile, "pycon-us-2025-tutorials-csv": public_csv}
+    # All vancouver workloads are simulations. Keep fixed UTC and local time distinct.
+    series = {}
+    for suffix, expected_code in [("control", 0), ("conflict", 1), ("fixed", 0)]:
+        key = "vancouver-" + suffix
+        data = (EXAMPLES / (key + ".json")).read_bytes()
+        result = v.oracle_case(key, fixture(key+".json"), expected_code,
+                               EXAMPLES/"tzdb/2026a", EXAMPLES/"tzdb/2026b", raw=data)
+        assert result["summary"]["changed_events"] == 2
+        assert result["summary"]["unresolved_events"] == 0
+        assert result["summary"]["introduced_conflicts"] == expected_code
+        if expected_code:
+            assert result["new_conflicts"][0]["new_overlap"]["duration_seconds"] == 900
+        series[key] = result
+    end_only = v.oracle_case("wall_end_only_moves", [{
+        "event_id":"night", "resource_id":"room", "anchor":"local",
+        "start":"2026-11-01T00:00:00", "end":"2026-11-01T04:00:00", "tzid":"America/Vancouver",
+    }], 0, EXAMPLES/"tzdb/2026a", EXAMPLES/"tzdb/2026b")
+    assert end_only["summary"]["changed_events"] == 1
+    assert end_only["events"][0]["change"]["start_shift_seconds"] == 0
+    assert both["summary"]["introduced_conflicts"] >= 1 and both["summary"]["unresolved_events"] == 2
+    assert dense["summary"]["unresolved_events"] == 0 and dense["exit_code"] == 2
+    return {**series, "paraguay": main, "pycon-us-2025-tutorials": public, "dst": dst, "chile": chile, "pycon-us-2025-tutorials-csv": public_csv}
 
 
 def main() -> int:

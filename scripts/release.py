@@ -24,8 +24,11 @@ def replay_bundle(archive: Path, report_dir: Path, node: str) -> dict[str, int]:
         with ZipFile(archive) as installed:
             installed.extractall(scratch)
         cases = {"paraguay": 1, "dst": 2, "pycon-us-2025-tutorials": 0, "chile": 1, "pycon-us-2025-tutorials-csv": 0}
+        cases.update({"vancouver-control": 0, "vancouver-conflict": 1, "vancouver-fixed": 0})
         for fixture, code in cases.items():
             before, after = ("chile-2025a", "chile-2025b") if fixture == "chile" else ("2024b", "2025a")
+            if fixture.startswith("vancouver-"):
+                before, after = "2026a", "2026b"
             workload = f"examples/{fixture}.json"
             options = []
             if fixture.endswith("-csv"):

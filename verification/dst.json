@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.5",
+  "tool_version": "0.0.6",
   "input_format": "json",
   "complete": false,
   "exit_code": 2,
@@ -32,6 +32,8 @@
   "summary": {
     "events": 3,
     "resolved_in_both": 1,
+    "changed_events": 0,
+    "unresolved_events": 2,
     "baseline_checks_requested": 0,
     "baseline_checks_matched": 0,
     "new_side_overlaps_examined": 0,

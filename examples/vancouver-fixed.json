@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "local-a",
+      "resource_id": "demo-room",
+      "anchor": "local",
+      "start": "2026-11-17T11:15:00",
+      "duration_seconds": 1800,
+      "tzid": "America/Vancouver"
+    },
+    {
+      "event_id": "local-b",
+      "resource_id": "demo-room",
+      "anchor": "local",
+      "start": "2026-11-17T11:45:00",
+      "duration_seconds": 1800,
+      "tzid": "America/Vancouver"
+    },
+    {
+      "event_id": "simulated-utc",
+      "resource_id": "demo-room",
+      "anchor": "utc",
+      "start": "2026-11-17T17:45:00Z",
+      "duration_seconds": 1800
+    }
+  ]
+}
