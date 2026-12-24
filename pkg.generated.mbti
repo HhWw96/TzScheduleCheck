@@ -44,8 +44,10 @@ pub struct CheckResult {
 }
 pub fn CheckResult::exit_code(Self) -> Int32
 pub fn CheckResult::impact(Self) -> Impact
+pub fn CheckResult::new_overlaps(Self) -> Array[Overlap]
 pub fn CheckResult::report_json(Self) -> @json.Json
 pub fn CheckResult::report_text(Self) -> String
+pub fn CheckResult::review_issues(Self) -> Array[ReviewIssue]
 
 type ComparedEvent
 
@@ -65,9 +67,27 @@ pub struct Manifest {
 }
 pub fn Manifest::expected_hash(Self, String) -> String?
 
+pub struct Overlap {
+  resource_id : String
+  first_id : String
+  second_id : String
+  start_utc : String
+  end_utc : String
+  duration_seconds : Int64
+}
+
 pub(all) struct Problem {
   code : String
   detail : String
+}
+
+pub struct ReviewIssue {
+  event_id : String
+  resource_id : String
+  side : String
+  code : String
+  detail : String
+  candidates_utc : Array[String]
 }
 
 type Scan

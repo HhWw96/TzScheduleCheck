@@ -61,6 +61,7 @@ def main() -> int:
     frozen = ["--frozen"] if args.frozen else []
     run([str(moon), "fmt", "--check"], env=env)
     run([str(moon), "info", "--target", "js", *frozen], env=env)
+    run([str(moon), "test", "--target", "js", *frozen], env=env)
     run([sys.executable, "scripts/build.py", "--moon", str(moon), *frozen])
     with tempfile.TemporaryDirectory(prefix="tzschedule-results-") as scratch:
         results = Path(scratch)
