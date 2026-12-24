@@ -1,0 +1,26 @@
+{
+  "tool_version": "0.0.10",
+  "cli_sha256": "3a95b6fbc20eb494f94b62c3a0107b8c7036c48ce4a94a7ff09972eb3b14127f",
+  "checks_passed": 81,
+  "runtime": {
+    "file": "TzScheduleCheck-0.0.10.zip",
+    "sha256": "440e8f1a76892b7e817155d5bb22194c7c279fdef74e85b6e39918865d40cb82",
+    "files": 55
+  },
+  "source": {
+    "file": "TzScheduleCheck-0.0.10-source.zip",
+    "sha256": "50a8c5c6626ab0d358531ee0e91fdd353acf02d94ec6570aa4ff885f7a106fbe",
+    "files": 74
+  },
+  "extracted_bundle_exit_codes": {
+    "paraguay": 1,
+    "dst": 2,
+    "pycon-us-2025-tutorials": 0,
+    "chile": 1,
+    "pycon-us-2025-tutorials-csv": 0,
+    "vancouver-control": 0,
+    "vancouver-conflict": 1,
+    "vancouver-fixed": 0
+  },
+  "compiler": "v1.0.0-rc3+59b6157b9 (2026-12-22)"
+}

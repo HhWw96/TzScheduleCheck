@@ -23,6 +23,16 @@ def replay_bundle(archive: Path, report_dir: Path, node: str) -> dict[str, int]:
     with tempfile.TemporaryDirectory(prefix="tzschedule-runtime-") as scratch:
         with ZipFile(archive) as installed:
             installed.extractall(scratch)
+        run_review = subprocess.run([node, "scripts/review.mjs", "--json"], cwd=scratch,
+                                    capture_output=True, timeout=90)
+        if run_review.returncode:
+            raise RuntimeError(run_review.stderr.decode('utf-8', errors='replace'))
+        review = json.loads(run_review.stdout)
+        if len(review["checks"]) != 8 or not review["files_verified"] or not review["report_matches"]:
+            raise ValueError("Runtime self-check incomplete")
+        manifest = Path(scratch) / "SHA256SUMS.txt"
+        if review["files_verified"] != len(manifest.read_bytes().splitlines()):
+            raise ValueError("Runtime file count differs from the manifest")
         cases = {"paraguay": 1, "dst": 2, "pycon-us-2025-tutorials": 0, "chile": 1, "pycon-us-2025-tutorials-csv": 0}
         cases.update({"vancouver-control": 0, "vancouver-conflict": 1, "vancouver-fixed": 0})
         for fixture, code in cases.items():

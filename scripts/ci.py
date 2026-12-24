@@ -12,6 +12,7 @@ def main():
         [moon, "test", "--target", "js", "--frozen"],
         [sys.executable, "scripts/build.py", "--moon", moon, "--frozen"],
         [sys.executable, "scripts/verify.py"],
+        [sys.executable, "scripts/consumer_check.py", "--candidate", "--moon", moon],
     ]
     for command in checks:
         subprocess.run(command, cwd=ROOT, env=env, check=True, timeout=240)

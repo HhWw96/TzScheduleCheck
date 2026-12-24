@@ -33,11 +33,15 @@ function load(path,label,source){
     })),pairs:r.new_conflicts.map(c=>({ids:c.event_ids,resource:c.resource_id,...c.new_overlap}))}
 }
 const [input,output,reportDir,...rest]=process.argv.slice(2)
-if(!input || !output || (reportDir && input!=='--demo') || rest.length || extname(output).toLowerCase()!=='.html' || resolve(input)===resolve(output))
+if(!input || !output || (reportDir && input!=='--demo') || rest.length || (output!=='-' && extname(output).toLowerCase()!=='.html') || resolve(input)===resolve(output))
   throw new Error('Usage: node scripts/report.mjs --demo|result.json report.html')
 const reports=input==='--demo' ? demo.map(([name,title,source])=>load(resolve(reportDir || fromHere('../verification'),name+'.json'),title,source))
   : [load(input,'导入结果','本地 JSON · 用户提供')]
 const template=readFileSync(fromHere('timeline.html'),'utf8')
 const data=JSON.stringify(reports).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')
-writeFileSync(output,template.replace('/*REPORT_DATA*/null',()=>data))
-console.log('Offline report:',output,'('+reports.length+' scenarios)')
+const html=template.replace('/*REPORT_DATA*/null',()=>data)
+if(output==='-')process.stdout.write(html)
+else {
+  writeFileSync(output,html)
+  console.log('Offline report:',output,'('+reports.length+' scenarios)')
+}

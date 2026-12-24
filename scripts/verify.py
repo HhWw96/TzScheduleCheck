@@ -572,6 +572,26 @@ def run_suite(v: Verification) -> dict[str, dict]:
     assert end_only["events"][0]["change"]["start_shift_seconds"] == 0
     assert both["summary"]["introduced_conflicts"] >= 1 and both["summary"]["unresolved_events"] == 2
     assert dense["summary"]["unresolved_events"] == 0 and dense["exit_code"] == 2
+    # Distinguish a change to the display offset from a real UTC move.
+    a, b, fixed = fixture("vancouver-conflict.json")
+    vc_old, vc_new = EXAMPLES/"tzdb/2026a", EXAMPLES/"tzdb/2026b"
+    def vc(label, events, code):
+        return v.oracle_case("vc_"+label, events, code, vc_old, vc_new)
+    display = vc("utc_display_only", [{**fixed, "tzid": "America/Vancouver"}], 0)
+    assert display["summary"]["changed_events"] == 0
+    assert display["events"][0]["change"]["start_offset_delta_seconds"] == 3600
+    vc("different_resource", [a,b,{**fixed, "resource_id": "separate-room"}], 0)
+    one = vc("one_second", [a,b,{**fixed, "duration_seconds": 901}], 1)
+    assert one["new_conflicts"][0]["new_overlap"]["duration_seconds"] == 1
+    chain = vc("one_occupancy_two_pairs", [a,b,{**fixed,"duration_seconds": 3600}],1)
+    assert chain["summary"]["introduced_conflicts"] == chain["summary"]["changed_events"] == 2
+    old = vc("old_conflict_continues", [a,b,{**fixed,"duration_seconds":7200}], 0)
+    assert old["summary"]["persisting_overlaps"] == 2
+    under = vc("untrusted_prior_interval", [{**a,"baseline":{
+        "start_utc":"2026-11-17T19:10:00Z","end_utc":"2026-11-17T19:40:00Z"}},b,fixed],2)
+    assert under["summary"]["changed_events"] == 1
+    assert under["summary"]["unresolved_events"] == 1 and under["summary"]["introduced_conflicts"] == 0
+    assert under["summary"]["overlaps_without_old_baseline"] == 1
     return {**series, "paraguay": main, "pycon-us-2025-tutorials": public, "dst": dst, "chile": chile, "pycon-us-2025-tutorials-csv": public_csv}
 
 

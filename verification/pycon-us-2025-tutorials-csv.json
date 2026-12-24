@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.9",
+  "tool_version": "0.0.10",
   "input_format": "csv",
   "complete": true,
   "exit_code": 0,
