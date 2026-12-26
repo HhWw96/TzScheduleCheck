@@ -262,6 +262,7 @@ pub fn CheckResult::report_json(self : CheckResult) -> Json {
         []
       },
     ),
+    "affected_events": Json::array(self.affected_events().map(e => e.as_json())),
     "events": Json::array(self.events.map(compared_event_json)),
     "new_conflicts": Json::array(comparison.conflicts.map(conflict_json)),
   }
@@ -313,6 +314,10 @@ pub fn CheckResult::report_text(self : CheckResult) -> String {
       "Overlap budget exhausted; findings and counts are partial.\n",
     )
   }
+  let affected = self.affected_events()
+  out.write_string(
+    "Affected bookings: \{affected.length()} (including fixed partners and unresolved bookings).\n",
+  )
   for conflict in comparison.conflicts {
     out.write_string(
       "\nResource \{Json::string(conflict.first.event.resource).stringify()} overlaps [\{utc_text(conflict.start)}, \{utc_text(conflict.end)}) UTC only under the new snapshot.\n",

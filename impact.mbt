@@ -13,10 +13,8 @@ pub struct Impact {
 pub fn CheckResult::impact(self : CheckResult) -> Impact {
   let mut changed = 0
   for item in self.events {
-    if (item.old.interval, item.new_.interval) is (Some(old), Some(current)) {
-      if old.start != current.start || old.end != current.end {
-        changed += 1
-      }
+    if item.utc_changed() {
+      changed += 1
     }
   }
   {

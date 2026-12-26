@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.12",
+  "tool_version": "0.0.13",
   "input_format": "json",
   "complete": true,
   "exit_code": 0,
@@ -43,6 +43,7 @@
     "truncated": false
   },
   "issues": [],
+  "affected_events": [],
   "events": [
     {
       "event_id": "pycon-2025/1",

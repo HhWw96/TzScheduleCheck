@@ -16,7 +16,7 @@ def validate(result, expected):
     issues = [dict(event=e["event_id"], side=side, reason=e[side]["problem"]["code"])
               for e in expected["events"] for side in ("old","new") if e[side]["problem"]]
     code = expected["exit_code"]
-    want = dict(name=result["name"], version=expected["tool_version"], pairs=pairs, issues=issues,
+    want = dict(affected=expected['affected_events'], name=result["name"], version=expected["tool_version"], pairs=pairs, issues=issues,
                 exit=code, decision=["CONTINUE","RESCHEDULE","REVIEW"][code],
                 changed=expected["summary"]["changed_events"], truncated=expected["summary"]["truncated"])
     if result != want:

@@ -24,10 +24,16 @@ function load(path,label,source){
      (r.complete && (r.summary.truncated || r.summary.unresolved_events>0)) ||
      r.exit_code!==(!r.complete ? 2 : r.new_conflicts.length ? 1 : 0))
     throw new Error('Expected a consistent TzScheduleCheck v0.0.6+ JSON report with a summary')
-  return {label,source,version:r.tool_version,old:r.old.release,next:r.new.release,exit:r.exit_code,
+  const impact=new Map((r.affected_events??[]).map(a=>[a.event_id,a]))
+  if (r.affected_events && (impact.size!==r.affected_events.length ||
+      r.affected_events.filter(a=>a.time_changed).length!==r.summary.changed_events ||
+      r.affected_events.filter(a=>a.needs_review).length!==r.summary.unresolved_events ||
+      r.affected_events.reduce((n,a)=>n+a.new_conflict_count,0)!==2*r.new_conflicts.length))
+    throw new Error('Inconsistent affected bookings')
+  return {label,source,hasImpact:Array.isArray(r.affected_events),version:r.tool_version,old:r.old.release,next:r.new.release,exit:r.exit_code,
     digest:r.workload_sha256,summary:r.summary,events:r.events.map(e=>({
       id:e.event_id,resource:e.resource_id,zone:e.tzid,anchor:e.anchor,
-      old:e.old.interval,next:e.new.interval,
+      old:e.old.interval,next:e.new.interval,impact:impact.get(e.event_id),
       issues:[e.old,e.new].map((s,i)=>s.problem && [i,s.problem.code,
           s.problem.code.startsWith('end_')?s.utc_end_candidates:s.utc_candidates]).filter(Boolean)
     })),pairs:r.new_conflicts.map(c=>({ids:c.event_ids,resource:c.resource_id,...c.new_overlap}))}

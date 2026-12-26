@@ -239,6 +239,22 @@ def check_against_oracle(report: dict, rows: list[dict], old: Path, new: Path) -
         assert row["events"] == [compared[a], compared[b]]
         actual[(row["resource_id"], a, b)] = row["new_overlap"]
     assert actual == introduced, (actual, introduced)
+    from collections import Counter
+    degree = Counter(key for _, a, b in introduced for key in (a, b))
+    affected = {}
+    for row in rows:
+        key = row["event_id"]
+        a, b = intervals[key]
+        review = a is None or b is None
+        changed = not review and a[:2] != b[:2]
+        if changed or review or degree[key]:
+            affected[key] = dict(
+                event_id=key, resource_id=row["resource_id"], time_changed=changed,
+                new_conflict_count=degree[key], needs_review=review,
+                old_start_utc=utc_text(a[0]) if a else None, old_end_utc=utc_text(a[1]) if a else None,
+                new_start_utc=utc_text(b[0]) if b else None, new_end_utc=utc_text(b[1]) if b else None)
+    assert len(report["affected_events"]) == len(affected)
+    assert {e["event_id"]: e for e in report["affected_events"]} == affected
     assert not report["summary"]["truncated"], report["summary"]
     resolved = sum(old_i is not None and new_i is not None for old_i, new_i in intervals.values())
     assert report["summary"]["resolved_in_both"] == resolved

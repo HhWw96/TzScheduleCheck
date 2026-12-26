@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.0.13",
+  "input_format": "json",
+  "complete": true,
+  "exit_code": 0,
+  "workload_sha256": "5a68827df58074c8ea0e3b7fcc4aca5de133b0cbf3da813e585da04ec7583b46",
+  "old": {
+    "release": "2026a",
+    "manifest_sha256": "0513c63202b4839d71e11f5dddce6a67ea10211978a6bc69ef890aa618a2e415",
+    "zones_used": [
+      {
+        "tzid": "America/Vancouver",
+        "expected_sha256": "129a2eef5b147dfbc7075addef04f492bbe8de8917015e39fd359c385a72dba4",
+        "actual_sha256": "129a2eef5b147dfbc7075addef04f492bbe8de8917015e39fd359c385a72dba4",
+        "problem": null
+      }
+    ]
+  },
+  "new": {
+    "release": "2026b",
+    "manifest_sha256": "4b56d661f4f3c14db7f73eee22993a316a04b622dded59961bb8128d6838943f",
+    "zones_used": [
+      {
+        "tzid": "America/Vancouver",
+        "expected_sha256": "7d23681b36849ac7f50537b9c02bd8d3aa000b98bd3d1825ce85e7ea3e5534c9",
+        "actual_sha256": "7d23681b36849ac7f50537b9c02bd8d3aa000b98bd3d1825ce85e7ea3e5534c9",
+        "problem": null
+      }
+    ]
+  },
+  "summary": {
+    "events": 3,
+    "resolved_in_both": 3,
+    "changed_events": 2,
+    "unresolved_events": 0,
+    "baseline_checks_requested": 0,
+    "baseline_checks_matched": 0,
+    "new_side_overlaps_examined": 0,
+    "persisting_overlaps": 0,
+    "overlaps_without_old_baseline": 0,
+    "introduced_conflicts": 0,
+    "truncated": false
+  },
+  "issues": [],
+  "affected_events": [
+    {
+      "resource_id": "demo-room",
+      "event_id": "local-a",
+      "old_start_utc": "2026-11-17T19:15:00Z",
+      "old_end_utc": "2026-11-17T19:45:00Z",
+      "new_start_utc": "2026-11-17T18:15:00Z",
+      "new_end_utc": "2026-11-17T18:45:00Z",
+      "time_changed": true,
+      "needs_review": false,
+      "new_conflict_count": 0
+    },
+    {
+      "resource_id": "demo-room",
+      "event_id": "local-b",
+      "old_start_utc": "2026-11-17T19:45:00Z",
+      "old_end_utc": "2026-11-17T20:15:00Z",
+      "new_start_utc": "2026-11-17T18:45:00Z",
+      "new_end_utc": "2026-11-17T19:15:00Z",
+      "time_changed": true,
+      "needs_review": false,
+      "new_conflict_count": 0
+    }
+  ],
+  "events": [
+    {
+      "event_id": "local-a",
+      "resource_id": "demo-room",
+      "anchor": "local",
+      "tzid": "America/Vancouver",
+      "new_tzid": "America/Vancouver",
+      "fold": null,
+      "input_start": "2026-11-17T11:15:00",
+      "end_mode": "elapsed",
+      "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
+      "baseline": null,
+      "old": {
+        "status": "unique",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2026-11-17T19:45:00Z"
+        ],
+        "utc_candidates": [
+          "2026-11-17T19:15:00Z"
+        ],
+        "interval": {
+          "start_utc": "2026-11-17T19:15:00Z",
+          "end_utc": "2026-11-17T19:45:00Z",
+          "start_offset_seconds": -28800,
+          "end_offset_seconds": -28800
+        },
+        "problem": null
+      },
+      "new": {
+        "status": "unique",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2026-11-17T18:45:00Z"
+        ],
+        "utc_candidates": [
+          "2026-11-17T18:15:00Z"
+        ],
+        "interval": {
+          "start_utc": "2026-11-17T18:15:00Z",
+          "end_utc": "2026-11-17T18:45:00Z",
+          "start_offset_seconds": -25200,
+          "end_offset_seconds": -25200
+        },
+        "problem": null
+      },
+      "change": {
+        "start_shift_seconds": -3600,
+        "start_offset_delta_seconds": 3600,
+        "end_offset_delta_seconds": 3600
+      }
+    },
+    {
+      "event_id": "local-b",
+      "resource_id": "demo-room",
+      "anchor": "local",
+      "tzid": "America/Vancouver",
+      "new_tzid": "America/Vancouver",
+      "fold": null,
+      "input_start": "2026-11-17T11:45:00",
+      "end_mode": "elapsed",
+      "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
+      "baseline": null,
+      "old": {
+        "status": "unique",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2026-11-17T20:15:00Z"
+        ],
+        "utc_candidates": [
+          "2026-11-17T19:45:00Z"
+        ],
+        "interval": {
+          "start_utc": "2026-11-17T19:45:00Z",
+          "end_utc": "2026-11-17T20:15:00Z",
+          "start_offset_seconds": -28800,
+          "end_offset_seconds": -28800
+        },
+        "problem": null
+      },
+      "new": {
+        "status": "unique",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2026-11-17T19:15:00Z"
+        ],
+        "utc_candidates": [
+          "2026-11-17T18:45:00Z"
+        ],
+        "interval": {
+          "start_utc": "2026-11-17T18:45:00Z",
+          "end_utc": "2026-11-17T19:15:00Z",
+          "start_offset_seconds": -25200,
+          "end_offset_seconds": -25200
+        },
+        "problem": null
+      },
+      "change": {
+        "start_shift_seconds": -3600,
+        "start_offset_delta_seconds": 3600,
+        "end_offset_delta_seconds": 3600
+      }
+    },
+    {
+      "event_id": "simulated-utc",
+      "resource_id": "demo-room",
+      "anchor": "utc",
+      "tzid": null,
+      "new_tzid": null,
+      "fold": null,
+      "input_start": "2026-11-17T17:45:00Z",
+      "end_mode": "elapsed",
+      "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
+      "baseline": null,
+      "old": {
+        "status": "utc",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2026-11-17T18:15:00Z"
+        ],
+        "utc_candidates": [
+          "2026-11-17T17:45:00Z"
+        ],
+        "interval": {
+          "start_utc": "2026-11-17T17:45:00Z",
+          "end_utc": "2026-11-17T18:15:00Z",
+          "start_offset_seconds": 0,
+          "end_offset_seconds": 0
+        },
+        "problem": null
+      },
+      "new": {
+        "status": "utc",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2026-11-17T18:15:00Z"
+        ],
+        "utc_candidates": [
+          "2026-11-17T17:45:00Z"
+        ],
+        "interval": {
+          "start_utc": "2026-11-17T17:45:00Z",
+          "end_utc": "2026-11-17T18:15:00Z",
+          "start_offset_seconds": 0,
+          "end_offset_seconds": 0
+        },
+        "problem": null
+      },
+      "change": {
+        "start_shift_seconds": 0,
+        "start_offset_delta_seconds": 0,
+        "end_offset_delta_seconds": 0
+      }
+    }
+  ],
+  "new_conflicts": []
+}

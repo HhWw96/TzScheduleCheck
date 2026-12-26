@@ -17,6 +17,11 @@ nav{gap:6px;margin-bottom:18px}nav button{font-size:13px}.row{justify-content:sp
 details{margin-top:16px;color:#52687b;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere}.hint{font-size:13px;color:#556a7c;margin-top:12px}#provenance{max-width:100%}
 @media(max-width:750px){main{padding:14px 0}header div{font-size:15px;gap:6px;height:54px}header small{font-size:10px}nav button{padding:6px 9px}.panel,.signal{padding:15px}h1{font-size:23px}.num{gap:18px}.num strong{font-size:24px}.num small{font-size:12px}.tools label{flex-wrap:wrap}.graph>div{min-width:0}.line{grid-template-columns:86px minmax(0,1fr);gap:7px}.line>span{font-size:11px}.rail i{color:transparent}.axis{margin-left:93px;font-size:10px}.axis span:not(:first-child):not(:last-child){display:none}.legend{gap:8px}}
 @media print{nav,.pager,header small{display:none}body{background:white}.graph>div{min-width:0}*{print-color-adjust:exact}.panel{break-inside:avoid}}
+.resourceBar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;background:#f3f7fa;margin:0 0 12px;padding:8px 12px;border-radius:7px;font-size:13px;color:#415b70}
+.resourceBar[hidden]{display:none}.resourceBar label{cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600;color:#08675e}
+.resourceBar input{margin:0;accent-color:#0c7469;width:16px;height:16px}
+.resourceBar label:has(:disabled){color:#687887;cursor:default}
+.rowBadge{color:#0a695e;font-weight:600;margin-right:6px}
 </style>
 <header><div><svg viewBox="0 0 32 32" fill="none" stroke="#69e3cc" stroke-width="2.4"><circle cx="16" cy="16" r="13"/><path d="M16 7v10l7 3M2 8l5-5m18 0 5 5"/></svg><b>TzScheduleCheck</b><small id="version"></small></div></header>
 <main>
@@ -27,6 +32,7 @@ details{margin-top:16px;color:#52687b;overflow-wrap:anywhere}summary{cursor:poin
 </section>
 <section class="panel">
 <div class="tools"><h2>资源占用时间轴</h2><label>资源<select id="room"></select></label></div>
+<div class="resourceBar" id="resourceBar" hidden><span id="resourceCounts" aria-live="polite"></span><label><input type="checkbox" id="affectedOnly">只看受影响预约</label></div>
 <div class="row"><div class="legend"><b>当地时间固定</b><b>UTC 固定</b><b>新增重叠</b></div><small id="range"></small></div>
 <div class="graph" tabindex="0" aria-label="两版 UTC 时段对照，可横向滚动"><div id="plot"></div></div>
 <div class="pager" id="pager"></div>
@@ -45,7 +51,7 @@ const full=x=>x.replace('T',' ').replace('Z','')
 const timeOf=x=>x.slice(11,19).replace(/:00$/,'')
 let report,page=0
 function select(index){
- report=reports[index];page=0
+ report=reports[index];page=0;$('affectedOnly').checked=false
  const s=report.summary
  Array.from($('nav').children).forEach((e,i)=>e.setAttribute('aria-pressed',String(i===index)))
  document.body.style.setProperty('--accent',['#096c60','#b43b21','#926010'][report.exit])
@@ -66,8 +72,17 @@ function select(index){
  draw()
 }
 function draw(){
- const key=$('room').value,rows=report.events.filter(e=>e.resource===key)
+ const key=$('room').value,all=report.events.filter(e=>e.resource===key)
  const hits=report.pairs.filter(p=>p.resource===key)
+ const affected=all.filter(e=>e.impact),only=$('affectedOnly')
+ const partial=report.summary.truncated
+ $('resourceBar').hidden=!report.hasImpact
+ only.disabled=!affected.length
+ if(only.disabled)only.checked=false
+ const count=affected.filter(e=>e.impact.time_changed).length
+ const prefix=partial?'已确认 ≥ ':''
+ $('resourceCounts').textContent='本资源 '+all.length+' 笔　受影响 '+prefix+affected.length+' 笔　时间变化 '+count+' 笔　新增冲突 '+prefix+hits.length+' 对'
+ const rows=only.checked?affected:all
  const highlight=new Set(hits.flatMap(p=>p.ids))
  rows.sort((a,b)=>Number(highlight.has(b.id))-Number(highlight.has(a.id))||a.id.localeCompare(b.id))
  const visible=rows.slice(page*12,page*12+12)
@@ -132,12 +147,19 @@ function draw(){
  details.append(el('summary','','查看本页预约的准确起止时间'))
  for(const e of visible){
    const interval=t=>t?full(t.start_utc)+' – '+full(t.end_utc)+' UTC':'待确认'
-   details.append(el('div','finding',e.id+' · '+(e.anchor==='utc'?'UTC':e.zone)+'　'+interval(e.old)+'　→　'+interval(e.next)))
+   const row=el('div','finding',e.id+' · '+(e.anchor==='utc'?'UTC':e.zone)+'　'+interval(e.old)+'　→　'+interval(e.next))
+   const a=e.impact
+   if(a){
+     const labels=[a.time_changed?'时间变化':'',a.needs_review?'待确认':'',a.new_conflict_count?'涉及 '+a.new_conflict_count+' 对新增冲突':''].filter(Boolean)
+     row.prepend(el('span','rowBadge',labels.join(' · ')))
+   }
+   details.append(row)
  }
  notes.append(details)
 }
 reports.forEach((r,i)=>{const b=el('button','',r.label);b.onclick=()=>select(i);$('nav').append(b)})
-$('room').onchange=()=>{page=0;draw()}
+$('room').onchange=()=>{page=0;$('affectedOnly').checked=false;draw()}
+$('affectedOnly').onchange=()=>{page=0;draw()}
 select(reports.length>1?1:0)
 </script>
 </html>

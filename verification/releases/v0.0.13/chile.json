@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.0.13",
+  "input_format": "json",
+  "complete": true,
+  "exit_code": 1,
+  "workload_sha256": "c4a81d9c1a25965327a9802e07e8e0b76e26598f901ea61a1a4119cabc75275f",
+  "old": {
+    "release": "2025a",
+    "manifest_sha256": "d768fc7299501140235aefb54a650f812228a9a08de2fe417babca51cbc4ea9a",
+    "zones_used": [
+      {
+        "tzid": "America/Santiago",
+        "expected_sha256": "fd006953c2b442a2e1e66db2a967dd932a4824390f01cddd9c801ce63450c715",
+        "actual_sha256": "fd006953c2b442a2e1e66db2a967dd932a4824390f01cddd9c801ce63450c715",
+        "problem": null
+      }
+    ]
+  },
+  "new": {
+    "release": "2025b",
+    "manifest_sha256": "2dca3477907dec972505fc9bb78b15ae31480bf2b87ec0fbef26f462b59e8d0d",
+    "zones_used": [
+      {
+        "tzid": "America/Coyhaique",
+        "expected_sha256": "73f2b76ddba22343ff9449e825435466adaa176f92bdfa3bd31bde2a0f72f5f7",
+        "actual_sha256": "73f2b76ddba22343ff9449e825435466adaa176f92bdfa3bd31bde2a0f72f5f7",
+        "problem": null
+      },
+      {
+        "tzid": "America/Santiago",
+        "expected_sha256": "fd006953c2b442a2e1e66db2a967dd932a4824390f01cddd9c801ce63450c715",
+        "actual_sha256": "fd006953c2b442a2e1e66db2a967dd932a4824390f01cddd9c801ce63450c715",
+        "problem": null
+      }
+    ]
+  },
+  "summary": {
+    "events": 3,
+    "resolved_in_both": 3,
+    "changed_events": 1,
+    "unresolved_events": 0,
+    "baseline_checks_requested": 2,
+    "baseline_checks_matched": 2,
+    "new_side_overlaps_examined": 1,
+    "persisting_overlaps": 0,
+    "overlaps_without_old_baseline": 0,
+    "introduced_conflicts": 1,
+    "truncated": false
+  },
+  "issues": [],
+  "affected_events": [
+    {
+      "resource_id": "aysen-room",
+      "event_id": "aysen-appointment",
+      "old_start_utc": "2025-05-05T13:00:00Z",
+      "old_end_utc": "2025-05-05T13:45:00Z",
+      "new_start_utc": "2025-05-05T12:00:00Z",
+      "new_end_utc": "2025-05-05T12:45:00Z",
+      "time_changed": true,
+      "needs_review": false,
+      "new_conflict_count": 1
+    },
+    {
+      "resource_id": "aysen-room",
+      "event_id": "utc-block",
+      "old_start_utc": "2025-05-05T12:30:00Z",
+      "old_end_utc": "2025-05-05T13:00:00Z",
+      "new_start_utc": "2025-05-05T12:30:00Z",
+      "new_end_utc": "2025-05-05T13:00:00Z",
+      "time_changed": false,
+      "needs_review": false,
+      "new_conflict_count": 1
+    }
+  ],
+  "events": [
+    {
+      "event_id": "aysen-appointment",
+      "resource_id": "aysen-room",
+      "anchor": "local",
+      "tzid": "America/Santiago",
+      "new_tzid": "America/Coyhaique",
+      "fold": null,
+      "input_start": "2025-05-05T09:00:00",
+      "end_mode": "local",
+      "duration_seconds": null,
+      "input_end": "2025-05-05T09:45:00",
+      "end_fold": null,
+      "baseline": {
+        "status": "matched",
+        "expected_old": {
+          "start_utc": "2025-05-05T13:00:00Z",
+          "end_utc": "2025-05-05T13:45:00Z"
+        },
+        "observed_old": {
+          "start_utc": "2025-05-05T13:00:00Z",
+          "end_utc": "2025-05-05T13:45:00Z",
+          "start_offset_seconds": -14400,
+          "end_offset_seconds": -14400
+        }
+      },
+      "old": {
+        "status": "unique",
+        "end_status": "unique",
+        "utc_end_candidates": [
+          "2025-05-05T13:45:00Z"
+        ],
+        "utc_candidates": [
+          "2025-05-05T13:00:00Z"
+        ],
+        "interval": {
+          "start_utc": "2025-05-05T13:00:00Z",
+          "end_utc": "2025-05-05T13:45:00Z",
+          "start_offset_seconds": -14400,
+          "end_offset_seconds": -14400
+        },
+        "problem": null
+      },
+      "new": {
+        "status": "unique",
+        "end_status": "unique",
+        "utc_end_candidates": [
+          "2025-05-05T12:45:00Z"
+        ],
+        "utc_candidates": [
+          "2025-05-05T12:00:00Z"
+        ],
+        "interval": {
+          "start_utc": "2025-05-05T12:00:00Z",
+          "end_utc": "2025-05-05T12:45:00Z",
+          "start_offset_seconds": -10800,
+          "end_offset_seconds": -10800
+        },
+        "problem": null
+      },
+      "change": {
+        "start_shift_seconds": -3600,
+        "start_offset_delta_seconds": 3600,
+        "end_offset_delta_seconds": 3600
+      }
+    },
+    {
+      "event_id": "santiago-control",
+      "resource_id": "santiago-room",
+      "anchor": "local",
+      "tzid": "America/Santiago",
+      "new_tzid": "America/Santiago",
+      "fold": null,
+      "input_start": "2025-05-05T09:00:00",
+      "end_mode": "elapsed",
+      "duration_seconds": 2700,
+      "input_end": null,
+      "end_fold": null,
+      "baseline": {
+        "status": "matched",
+        "expected_old": {
+          "start_utc": "2025-05-05T13:00:00Z",
+          "end_utc": "2025-05-05T13:45:00Z"
+        },
+        "observed_old": {
+          "start_utc": "2025-05-05T13:00:00Z",
+          "end_utc": "2025-05-05T13:45:00Z",
+          "start_offset_seconds": -14400,
+          "end_offset_seconds": -14400
+        }
+      },
+      "old": {
+        "status": "unique",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-05-05T13:45:00Z"
+        ],
+        "utc_candidates": [
+          "2025-05-05T13:00:00Z"
+        ],
+        "interval": {
+          "start_utc": "2025-05-05T13:00:00Z",
+          "end_utc": "2025-05-05T13:45:00Z",
+          "start_offset_seconds": -14400,
+          "end_offset_seconds": -14400
+        },
+        "problem": null
+      },
+      "new": {
+        "status": "unique",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-05-05T13:45:00Z"
+        ],
+        "utc_candidates": [
+          "2025-05-05T13:00:00Z"
+        ],
+        "interval": {
+          "start_utc": "2025-05-05T13:00:00Z",
+          "end_utc": "2025-05-05T13:45:00Z",
+          "start_offset_seconds": -14400,
+          "end_offset_seconds": -14400
+        },
+        "problem": null
+      },
+      "change": {
+        "start_shift_seconds": 0,
+        "start_offset_delta_seconds": 0,
+        "end_offset_delta_seconds": 0
+      }
+    },
+    {
+      "event_id": "utc-block",
+      "resource_id": "aysen-room",
+      "anchor": "utc",
+      "tzid": null,
+      "new_tzid": null,
+      "fold": null,
+      "input_start": "2025-05-05T12:30:00Z",
+      "end_mode": "elapsed",
+      "duration_seconds": 1800,
+      "input_end": null,
+      "end_fold": null,
+      "baseline": null,
+      "old": {
+        "status": "utc",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-05-05T13:00:00Z"
+        ],
+        "utc_candidates": [
+          "2025-05-05T12:30:00Z"
+        ],
+        "interval": {
+          "start_utc": "2025-05-05T12:30:00Z",
+          "end_utc": "2025-05-05T13:00:00Z",
+          "start_offset_seconds": 0,
+          "end_offset_seconds": 0
+        },
+        "problem": null
+      },
+      "new": {
+        "status": "utc",
+        "end_status": "elapsed",
+        "utc_end_candidates": [
+          "2025-05-05T13:00:00Z"
+        ],
+        "utc_candidates": [
+          "2025-05-05T12:30:00Z"
+        ],
+        "interval": {
+          "start_utc": "2025-05-05T12:30:00Z",
+          "end_utc": "2025-05-05T13:00:00Z",
+          "start_offset_seconds": 0,
+          "end_offset_seconds": 0
+        },
+        "problem": null
+      },
+      "change": {
+        "start_shift_seconds": 0,
+        "start_offset_delta_seconds": 0,
+        "end_offset_delta_seconds": 0
+      }
+    }
+  ],
+  "new_conflicts": [
+    {
+      "resource_id": "aysen-room",
+      "event_ids": [
+        "aysen-appointment",
+        "utc-block"
+      ],
+      "old_overlap": null,
+      "new_overlap": {
+        "start_utc": "2025-05-05T12:30:00Z",
+        "end_utc": "2025-05-05T12:45:00Z",
+        "duration_seconds": 900
+      },
+      "events": [
+        {
+          "event_id": "aysen-appointment",
+          "resource_id": "aysen-room",
+          "anchor": "local",
+          "tzid": "America/Santiago",
+          "new_tzid": "America/Coyhaique",
+          "fold": null,
+          "input_start": "2025-05-05T09:00:00",
+          "end_mode": "local",
+          "duration_seconds": null,
+          "input_end": "2025-05-05T09:45:00",
+          "end_fold": null,
+          "baseline": {
+            "status": "matched",
+            "expected_old": {
+              "start_utc": "2025-05-05T13:00:00Z",
+              "end_utc": "2025-05-05T13:45:00Z"
+            },
+            "observed_old": {
+              "start_utc": "2025-05-05T13:00:00Z",
+              "end_utc": "2025-05-05T13:45:00Z",
+              "start_offset_seconds": -14400,
+              "end_offset_seconds": -14400
+            }
+          },
+          "old": {
+            "status": "unique",
+            "end_status": "unique",
+            "utc_end_candidates": [
+              "2025-05-05T13:45:00Z"
+            ],
+            "utc_candidates": [
+              "2025-05-05T13:00:00Z"
+            ],
+            "interval": {
+              "start_utc": "2025-05-05T13:00:00Z",
+              "end_utc": "2025-05-05T13:45:00Z",
+              "start_offset_seconds": -14400,
+              "end_offset_seconds": -14400
+            },
+            "problem": null
+          },
+          "new": {
+            "status": "unique",
+            "end_status": "unique",
+            "utc_end_candidates": [
+              "2025-05-05T12:45:00Z"
+            ],
+            "utc_candidates": [
+              "2025-05-05T12:00:00Z"
+            ],
+            "interval": {
+              "start_utc": "2025-05-05T12:00:00Z",
+              "end_utc": "2025-05-05T12:45:00Z",
+              "start_offset_seconds": -10800,
+              "end_offset_seconds": -10800
+            },
+            "problem": null
+          },
+          "change": {
+            "start_shift_seconds": -3600,
+            "start_offset_delta_seconds": 3600,
+            "end_offset_delta_seconds": 3600
+          }
+        },
+        {
+          "event_id": "utc-block",
+          "resource_id": "aysen-room",
+          "anchor": "utc",
+          "tzid": null,
+          "new_tzid": null,
+          "fold": null,
+          "input_start": "2025-05-05T12:30:00Z",
+          "end_mode": "elapsed",
+          "duration_seconds": 1800,
+          "input_end": null,
+          "end_fold": null,
+          "baseline": null,
+          "old": {
+            "status": "utc",
+            "end_status": "elapsed",
+            "utc_end_candidates": [
+              "2025-05-05T13:00:00Z"
+            ],
+            "utc_candidates": [
+              "2025-05-05T12:30:00Z"
+            ],
+            "interval": {
+              "start_utc": "2025-05-05T12:30:00Z",
+              "end_utc": "2025-05-05T13:00:00Z",
+              "start_offset_seconds": 0,
+              "end_offset_seconds": 0
+            },
+            "problem": null
+          },
+          "new": {
+            "status": "utc",
+            "end_status": "elapsed",
+            "utc_end_candidates": [
+              "2025-05-05T13:00:00Z"
+            ],
+            "utc_candidates": [
+              "2025-05-05T12:30:00Z"
+            ],
+            "interval": {
+              "start_utc": "2025-05-05T12:30:00Z",
+              "end_utc": "2025-05-05T13:00:00Z",
+              "start_offset_seconds": 0,
+              "end_offset_seconds": 0
+            },
+            "problem": null
+          },
+          "change": {
+            "start_shift_seconds": 0,
+            "start_offset_delta_seconds": 0,
+            "end_offset_delta_seconds": 0
+          }
+        }
+      ]
+    }
+  ]
+}

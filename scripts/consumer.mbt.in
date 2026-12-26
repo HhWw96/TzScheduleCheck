@@ -1,4 +1,12 @@
 ///|
+fn utc_or_null(value : String?) -> Json {
+  match value {
+    Some(t) => @json.to_json(t)
+    None => Json::null()
+  }
+}
+
+///|
 /// Read only the pinned fixtures selected by the demonstration driver.
 extern "js" fn read(name : String) -> Bytes =
   #| (name) => new Uint8Array(process.getBuiltinModule("fs").readFileSync(process.getBuiltinModule("path").join(process.env.TZ_EXAMPLES, name)))
@@ -42,7 +50,14 @@ fn assess(name : String, old : String, new_ : String, csv : Bool) -> Unit raise 
   let reasons : Array[Json] = result.review_issues().map(q => {
     "event":@json.to_json(q.event_id), "side":@json.to_json(q.side), "reason":@json.to_json(q.code),
   })
-  let record : Json = {"version":@json.to_json(@check.version), "name":@json.to_json(name),
+  let affected : Array[Json] = result.affected_events().map(e => {
+    "resource_id": @json.to_json(e.resource_id), "event_id": @json.to_json(e.event_id),
+    "old_start_utc": utc_or_null(e.old_start_utc), "old_end_utc": utc_or_null(e.old_end_utc),
+    "new_start_utc": utc_or_null(e.new_start_utc), "new_end_utc": utc_or_null(e.new_end_utc),
+    "time_changed": @json.to_json(e.time_changed), "needs_review": @json.to_json(e.needs_review),
+    "new_conflict_count": @json.to_json(e.new_conflict_count),
+  })
+  let record : Json = {"affected":Json::array(affected), "version":@json.to_json(@check.version), "name":@json.to_json(name),
     "decision":@json.to_json(decision), "changed":@json.to_json(impact.changed_events),
     "pairs":Json::array(cases), "issues":Json::array(reasons), "truncated":@json.to_json(impact.truncated),
     "exit":@json.to_json(result.exit_code()) }

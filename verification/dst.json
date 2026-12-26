@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.12",
+  "tool_version": "0.0.13",
   "input_format": "json",
   "complete": false,
   "exit_code": 2,
@@ -43,6 +43,30 @@
     "truncated": false
   },
   "issues": [],
+  "affected_events": [
+    {
+      "resource_id": "room-01",
+      "event_id": "fold-requires-choice",
+      "old_start_utc": null,
+      "old_end_utc": null,
+      "new_start_utc": null,
+      "new_end_utc": null,
+      "time_changed": false,
+      "needs_review": true,
+      "new_conflict_count": 0
+    },
+    {
+      "resource_id": "room-01",
+      "event_id": "gap-requires-review",
+      "old_start_utc": null,
+      "old_end_utc": null,
+      "new_start_utc": null,
+      "new_end_utc": null,
+      "time_changed": false,
+      "needs_review": true,
+      "new_conflict_count": 0
+    }
+  ],
   "events": [
     {
       "event_id": "fold-explicit-later",

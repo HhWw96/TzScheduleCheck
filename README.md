@@ -4,11 +4,11 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-## 获取 v0.0.12
+## 获取 v0.0.13
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.12) 下载 `TzScheduleCheck-0.0.12.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.13) 下载 `TzScheduleCheck-0.0.13.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.12`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.12)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.13`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.13)
 
 ## 核对公开日程
 
@@ -20,6 +20,14 @@ python scripts/public_audit.py --live
 ```
 
 从运行包根目录执行，源码工程先构建。第一条命令只用离线 PyCon 样本。第二条需联网，向两个来源站点读取公开数据，将当次结果与[已核对的汇总](scripts/public-evidence.json)比对。Python 3.10+ 的 zoneinfo 分别加载两套固定快照，独立核对结果。来源不可用、字段变化或核对失败时命令报错。在线核对与离线回归分开，原网站的变更不会改变既有回归输入。
+
+## 先找需要处理的预约
+
+选择房间后查看时间轴上方的统计，勾选“只看受影响预约”。展开准确起止时间可查看每笔受影响的原因。顶部统计仍是整份日程。早期不含 `affected_events` 的报告保留原有时间轴，不提供这一筛选。
+
+在 MoonBit 中调用 `result.affected_events(resource_id="demo-room")`，省略参数则查询全部资源。返回独立的 `Array[AffectedEvent]`。命令行 JSON 使用同名字段 `affected_events`，包含旧新 UTC 起止、`time_changed`、`needs_review` 和 `new_conflict_count`。判断需核对的原因时结合 `review_issues()`。结果按预约去重，原有重叠本身不算新增。
+
+例如温哥华“加入占用”的 2 笔时间变化加上 1 笔固定 UTC 的冲突另一方，共有 3 笔受影响预约、1 对新增冲突。改期后仍有 2 笔时间变化，但没有新增冲突。达到扫描上限时清单只反映已检查的部分，即使当前房间清单为空也须检查全局完整性。
 
 ## 在 MoonBit 中读取结果
 
