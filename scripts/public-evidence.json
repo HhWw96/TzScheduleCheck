@@ -1,0 +1,36 @@
+{
+  "observed_utc": "2026-12-26T02:34:38+00:00",
+  "pycon": {
+    "source": "https://us.pycon.org/2025/schedule/conference.json",
+    "source_sha256": "469359039797262ab090ad51c03c804a5ceba02258f966b5aea06dfced571349",
+    "included": 24,
+    "old_intervals_matched": 24,
+    "changed": 0,
+    "new_conflicts": 0
+  },
+  "ubc": {
+    "sources": [
+      "https://phas.ubc.ca/astro-colloquium-wendy-freedman",
+      "https://phas.ubc.ca/astro-colloquium-lisa-dang"
+    ],
+    "observed_fields_sha256": "3526cf7c8fafe0209bd76be7c455494cdb797b094b83f3e9ab655fae5ef4075e",
+    "model": "fixed local start and end, no original UTC, no claim of room exclusivity",
+    "rules": [
+      "2026a",
+      "2026b"
+    ],
+    "included": 2,
+    "excluded": 0,
+    "source_old_utc_count": 0,
+    "start_shifts_seconds": [
+      0,
+      -3600
+    ],
+    "utc_date_changed": [
+      false,
+      true
+    ],
+    "changed": 1,
+    "new_conflicts": 0
+  }
+}

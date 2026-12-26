@@ -10,6 +10,12 @@
 
 验证使用 Python 标准库 `zoneinfo`，它不会被打包进运行程序。[Python 文档](https://docs.python.org/3.12/library/zoneinfo.html)
 
+## 跨回拨日的公开讲座核对
+
+- 通过 [UBC 物理与天文学系讲座一](https://phas.ubc.ca/astro-colloquium-wendy-freedman)与[讲座二](https://phas.ubc.ca/astro-colloquium-lisa-dang)核对相邻两周的当地起止和同一房间。仅按需在线分析，不随包分发页面、讲座原文或提取的日程。使用前请阅读 [UBC 网站条款](https://www.ubc.ca/site/legal.html)。
+- [BC 省政府公告](https://news.gov.bc.ca/releases/2026AG0013-000209)及 [IANA 2026b](https://data.iana.org/time-zones/tzdb/NEWS)说明了取消原定 11 月 1 日回拨的决定。当地起止固定是回放假设。原日程没有提供旧系统 UTC、独占或实际冲突证据。
+- [汇总记录](scripts/public-evidence.json)只保存结构化字段摘要、来源、核验时间和派生统计。两条候选均纳入。缺字段、重复或不能确定起止时直接停止核验。PyCon 筛选沿用上文的公开教程规则。
+
 ## 温哥华模拟案例
 
 - America/Vancouver 来自 [tzdata 2026.1](https://pypi.org/project/tzdata/2026.1/) 和 [2026.2](https://pypi.org/project/tzdata/2026.2/) 的 Python wheel。SHA-256 分别为 `4b1d2be7ac37ceafd7327b961aa3a54e467efbdb563a23655fbfe0d39cfc42a9` 和 `bbe9af844f658da81a5f95019480da3a89415801f6cc966806612cc7169bffe7`。对应 IANA 2026a 和 2026b，见 [官方规则变更](https://data.iana.org/time-zones/tzdb/NEWS)。每个区文件摘要在相应 manifest.json。许可见 licenses 下的 tzdb 和 python-tzdata 文件。

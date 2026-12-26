@@ -67,6 +67,8 @@ def main():
     run(moon, "check", "--target", "js", "--deny-warn")
     run(moon, "test", "--target", "js", "--frozen")
     run(sys.executable, "scripts/build.py", "--moon", moon, "--frozen")
+    run(sys.executable, "scripts/test_public_audit.py")
+    run(sys.executable, "scripts/public_audit.py")
     with TemporaryDirectory(prefix="tz-ci-") as tmp:
         reports = Path(tmp)
         run(sys.executable, "scripts/verify.py", "--report-dir", reports)
