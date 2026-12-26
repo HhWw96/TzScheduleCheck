@@ -41,9 +41,12 @@ def check(moon, candidate=False, reports=ROOT/"verification"):
             for pattern in ["*.mbt", "moon.mod", "moon.pkg"]:
                 for src in ROOT.glob(pattern):
                     shutil.copyfile(src,lib/src.name)
-            manifest += 'import {\n  "'+dependency+'",\n}\n'
+        manifest += 'import {\n  "justinwongcn/moon-ical@0.6.0",\n'
+        if candidate:
+            manifest += '  "'+dependency+'",\n'
+        manifest += '}\n'
         (app/"moon.mod").write_text(manifest, encoding="utf8")
-        (app/"moon.pkg").write_text('import {\n  "'+MODULE+'" @check,\n  "moonbitlang/core/json",\n}\n\npkgtype(kind: "executable")\n', encoding="utf8")
+        (app/"moon.pkg").write_text('import {\n  "'+MODULE+'" @check,\n  "justinwongcn/moon-ical" @ical,\n  "moonbitlang/core/json",\n}\n\npkgtype(kind: "executable")\n', encoding="utf8")
         shutil.copyfile(ROOT/"scripts/consumer.mbt.in",app/"main.mbt")
         if candidate:
             run("work","init","candidate","consumer",cwd=root)

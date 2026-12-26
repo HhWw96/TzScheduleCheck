@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "tool_version": "0.0.15",
-  "cli_sha256": "fbd1f36c72a67dbef753042ad91788359d3cc1f10f28af212eabe64e24051aec",
+  "tool_version": "0.0.16",
+  "cli_sha256": "ffa0525729034321d406011e92a53071cdda3cc190ca3558173e1a230459665d",
   "node": "v24.13.0",
   "python": "3.12.5",
   "system": "Windows",

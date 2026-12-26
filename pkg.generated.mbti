@@ -9,6 +9,12 @@ import {
 // Values
 pub fn check(Workload, String, Snapshot, Snapshot) -> CheckResult
 
+pub fn check_bytes(Bytes, Snapshot, Snapshot, csv? : Bool) -> CheckResult raise InputError
+
+pub fn content_sha256(Bytes) -> String
+
+pub fn encode_bookings(Array[Booking]) -> Bytes raise InputError
+
 pub let max_manifest_bytes : Int32
 
 pub let max_workload_bytes : Int32
@@ -20,6 +26,8 @@ pub fn parse_manifest(Bytes) -> Manifest raise InputError
 pub fn parse_workload(Bytes) -> Workload raise InputError
 
 pub fn parse_workload_csv(Bytes) -> Workload raise InputError
+
+pub fn snapshot_from_bytes(Bytes, Array[String], Map[String, Bytes]) -> Snapshot raise InputError
 
 pub fn verify_zone(String, String, Bytes) -> Result[Zone, Problem]
 
@@ -42,6 +50,11 @@ pub struct AffectedEvent {
   time_changed : Bool
   needs_review : Bool
   new_conflict_count : Int32
+}
+
+pub(all) enum Booking {
+  Local(String, String, String, String, Int32)
+  Utc(String, String, String, Int32)
 }
 
 pub struct CheckResult {

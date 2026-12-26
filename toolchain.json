@@ -54,6 +54,64 @@
       "repository": "https://github.com/moonbitlang/x",
       "description": "experimental packages for moonbitlang/core",
       "yanked_reason": null
+    },
+    {
+      "name": "moonbitlang/x",
+      "readme": "README.md",
+      "yanked": false,
+      "license": "Apache-2.0",
+      "version": "0.5.7",
+      "checksum": "d5e7689cea0fcb56c69b2cd70cd3fe80d08a50a618689bfcd15ab7f5d8367ddc",
+      "keywords": [
+        "experimental",
+        "moonbitlang",
+        "json",
+        "time",
+        "crypto"
+      ],
+      "created_at": "2026-10-30T14:38:10.291323+00:00",
+      "repository": "https://github.com/moonbitlang/x",
+      "description": "experimental packages for moonbitlang/core",
+      "yanked_reason": null
+    },
+    {
+      "name": "moonbitlang/async",
+      "readme": "README.md",
+      "source": "src",
+      "yanked": false,
+      "license": "Apache-2.0",
+      "version": "0.22.5",
+      "checksum": "142776b3fac385b8ee97e62fb3213b02a80595ae1a4a80ede6419f452eab01c2",
+      "keywords": [],
+      "created_at": "2026-10-14T07:52:30.815742+00:00",
+      "repository": "https://github.com/moonbitlang/async",
+      "description": "Asynchronous programming library for MoonBit",
+      "yanked_reason": null,
+      "preferred-target": "native"
+    },
+    {
+      "deps": {
+        "moonbitlang/x": "0.5.7",
+        "moonbitlang/async": "0.22.5"
+      },
+      "name": "justinwongcn/moon-ical",
+      "readme": "README.mbt.md",
+      "yanked": false,
+      "license": "Apache-2.0",
+      "version": "0.6.0",
+      "checksum": "b69f2f19c817b16dfd808ab9dd70a06249d865e8593ba5639fc624a0fad44ad2",
+      "keywords": [
+        "icalendar",
+        "calendar",
+        "caldav",
+        "rrule",
+        "rfc5545"
+      ],
+      "created_at": "2026-11-19T18:51:04.639795+00:00",
+      "repository": "https://github.com/justinwongcn/moon-ical",
+      "description": "iCalendar (RFC 5545) parsing, recurrence expansion, and a minimal CalDAV server in pure MoonBit",
+      "yanked_reason": null,
+      "preferred-target": "wasm"
     }
   ]
 }

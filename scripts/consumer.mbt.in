@@ -12,35 +12,19 @@ extern "js" fn read(name : String) -> Bytes =
   #| (name) => new Uint8Array(process.getBuiltinModule("fs").readFileSync(process.getBuiltinModule("path").join(process.env.TZ_EXAMPLES, name)))
 
 ///|
-extern "js" fn sha(data : Bytes) -> String =
-  #| (data) => process.getBuiltinModule("crypto").createHash("sha256").update(data).digest("hex")
-
-///|
 fn load_snapshot(name : String, ids : Array[String]) -> @check.Snapshot raise @check.InputError {
   let prefix = "tzdb/" + name + "/"
-  let bytes = read(prefix + "manifest.json")
-  let manifest = @check.parse_manifest(bytes)
-  let zones : Map[String, @check.ZoneInput] = Map([])
-  for id in ids {
-    if manifest.expected_hash(id) is Some(expected) {
-      let source = read(prefix + "zones/" + id)
-      let actual = sha(source)
-      zones.set(id, {
-        expected_hash: Some(expected),
-        actual_hash: Some(actual),
-        loaded: @check.verify_zone(expected, actual, source),
-      })
-    }
-  }
-  { manifest, manifest_sha256: sha(bytes), zones }
+  let files : Map[String,Bytes] = Map([])
+  for id in ids { files.set(id, read(prefix+"zones/"+id)) }
+  @check.snapshot_from_bytes(read(prefix+"manifest.json"),ids,files)
 }
 
 ///|
 fn assess(name : String, old : String, new_ : String, csv : Bool) -> Unit raise @check.InputError {
   let raw = read(name)
   let work = if csv { @check.parse_workload_csv(raw) } else { @check.parse_workload(raw) }
-  let result = @check.check(work,sha(raw),load_snapshot(old, work.zones()),
-    load_snapshot(new_, work.zones(candidate=true)))
+  let result = @check.check_bytes(raw,load_snapshot(old, work.zones()),
+    load_snapshot(new_, work.zones(candidate=true)),csv~)
   let impact = result.impact()
   let decision = if !impact.complete { "REVIEW" } else if impact.introduced_conflicts > 0 { "RESCHEDULE" } else { "CONTINUE" }
   let cases : Array[Json] = result.new_overlaps().map(c => {
@@ -67,6 +51,15 @@ fn assess(name : String, old : String, new_ : String, csv : Bool) -> Unit raise 
 ///|
 fn main {
   try {
+    let cal = @ical.parse_calendar("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Room//EN\r\nBEGIN:VEVENT\r\nUID:tutorial\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
+    guard cal[0].children[0].property("UID") is Some(uid) else { abort("missing UID") }
+    let input = @check.encode_bookings([
+      Local(uid.value, "room", "2026-11-09T16:00:00", "America/Vancouver", 3600),
+      Utc("hold","room","2026-11-09T23:30:00Z",900),
+    ])
+    let ids = ["America/Vancouver"]
+    let proof = @check.check_bytes(input,load_snapshot("2026a",ids),load_snapshot("2026b",ids))
+    if proof.exit_code()!=1 || proof.new_overlaps()[0].duration_seconds!=900L {abort("calendar integration failed")}
     assess("vancouver-control.json","2026a","2026b",false)
     assess("vancouver-conflict.json","2026a","2026b",false)
     assess("vancouver-fixed.json","2026a","2026b",false)
@@ -76,6 +69,6 @@ fn main {
     assess("chile.json","chile-2025a","chile-2025b",false)
     assess("dst.json","2024b","2025a",false)
   } catch {
-    err => abort(err.message())
+    err => abort(err.to_string())
   }
 }

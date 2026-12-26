@@ -1,6 +1,6 @@
 name = "HhWw96/tzschedulecheck"
 
-version = "0.0.15"
+version = "0.0.16"
 
 readme = "README.md"
 
@@ -18,4 +18,5 @@ supported_targets = "js"
 
 import {
   "caijiewei295/tzif-engine@0.1.0",
+  "moonbitlang/x@0.5.7",
 }

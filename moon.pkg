@@ -3,4 +3,5 @@ import {
   "caijiewei295/tzif-engine/types" @tztypes,
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
+  "moonbitlang/x/crypto",
 }

@@ -57,12 +57,13 @@ def install(home, lock):
     with ZipFile(core) as z:
         z.extractall(home / "lib")
 
-    # Populate only the two pinned registry entries used by this checkout.
+    # Populate only the pinned registry entries used by this checkout.
     for item in lock["dependencies"]:
         module, version = item["name"], item["version"]
         index = home / "registry/index/user" / (module + ".index")
         index.parent.mkdir(parents=True, exist_ok=True)
-        index.write_bytes((json.dumps(item) + "\n").encode())
+        with index.open("ab") as stream:
+            stream.write((json.dumps(item) + "\n").encode())
         target = home / "registry/cache" / module / (version + ".zip")
         target.parent.mkdir(parents=True, exist_ok=True)
         fetch("https://download.mooncakes.io/user/" + module + "/" + target.name,

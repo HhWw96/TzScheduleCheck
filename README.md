@@ -6,11 +6,17 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 **[五分钟复现指南](REVIEW.md)** · 打开运行包的 `dist/review.html`，先选“公开日程”，再看“原始日程 → 加入占用 → 改期复检 → 待确认”。真实日程里一场讲座按新规则推算会提前一小时。独立模拟展示一次 15 分钟的新增冲突，以及改期后如何放行。
 
-## 获取 v0.0.15
+## 获取 v0.0.16
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.15) 下载 `TzScheduleCheck-0.0.15.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.16) 下载 `TzScheduleCheck-0.0.16.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.15`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.15)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.16`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.16)
+
+## 在 MoonBit 中构造预约
+
+使用 `@check.encode_bookings([Local("class","room","2026-11-09T16:00:00","America/Vancouver",3600), Utc("hold","room","2026-11-09T23:30:00Z",900)])` 生成经过校验的 JSON 字节。最后一个参数是秒数。预约编号必须唯一。
+
+`@check.snapshot_from_bytes(manifest, ids, files)` 接收清单字节、所需时区名数组和以时区名为键的字节映射，逐份校验 TZif。然后调用 `@check.check_bytes(data, before, after)`。CSV 输入加 `csv=true`。输入错误抛出 InputError，业务判断读取 exit_code()。完整的[独立工程示例](scripts/consumer.mbt.in)从 moon-ical 解析出的 UID 构造预约，直接调用这套接口并复核 8 份旧样本。
 
 ## 核对公开日程
 

@@ -1,5 +1,11 @@
 # 版本记录
 
+## 0.0.16 · 从 MoonBit 工程直接检查预约
+
+- 新增 Booking、encode_bookings、snapshot_from_bytes 与 check_bytes。保留原有 JSON、CSV 和底层检查接口。
+- 独立工程同时导入 moon-ical 和预检库，读取日历编号并验证两版时区快照与 900 秒新增重叠。
+- 检查缺失、错版快照和非法预约，新增 3 项 MoonBit 测试。
+
 ## 0.0.15 · 公开日程与发布复验
 
 - 离线页并列展示 PyCon 原始 UTC 核对和 UBC 规则推算，标明两种结论的依据。可按五分钟指南从公开记录走到模拟改期与未完成状态。
