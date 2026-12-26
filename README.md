@@ -4,15 +4,19 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-## 获取 v0.0.10
+## 获取 v0.0.11
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.10) 下载 `TzScheduleCheck-0.0.10.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.11) 下载 `TzScheduleCheck-0.0.11.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.10`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.10)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.11`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.11)
 
 ## 在 MoonBit 中读取结果
 
 `check(...)` 返回的 `CheckResult` 可直接用于业务判断。先读 `exit_code()` 和 `impact().complete`。用 `new_overlaps()` 取得资源、两个预约编号、UTC 起止和重叠秒数。用 `review_issues()` 读取每一侧的失败原因和 UTC 候选。单个预约可能在两版规则中都需要处理。扫描截断是全局状态，单独读 `impact().truncated`。返回列表为独立副本。
+
+## 持续集成
+
+[查看公开检查记录](https://github.com/HhWw96/TzScheduleCheck/actions/workflows/ci.yml)。主分支推送、拉取请求和手动触发都会运行只读检查。Windows 和 Ubuntu 各自安装校验过的 MoonBit 工具链及两份依赖，在临时目录生成命令行报告。独立工程逐项核对本轮结果，再与仓库的预期报告对照。将模拟冲突的预期判定临时改错，检查应能发现差异。最后比较同一提交的两份业务结果摘要。
 
 本仓库提供本地持续集成入口 `python scripts/ci.py`，执行格式、严格类型检查、MoonBit 测试、构建和 Python 交叉检查。安装工具链、Node 和 Python 后在仓库根目录运行。也可用 `git -c core.hooksPath=scripts/hooks push origin HEAD:main` 仅对本次推送启用检查。该钩子检查当前分支且要求工作区干净。
 
@@ -168,7 +172,7 @@ python scripts/prepare_snapshot.py --release 2024b --zoneinfo path/to/compiled-z
 
 ## 构建与验证
 
-源码构建使用 2026-12-24 核实的官方最新通道 `moonc v1.0.0-rc3+59b6157b9`。准确版本、二进制及 core 摘要见 [toolchain.json](toolchain.json)。用 [官方工具链](https://www.moonbitlang.com/download/) 和 Python 3.10+ 构建：
+源码构建使用 2026-12-26 核实的官方最新通道 `moonc v1.0.0-rc3+59b6157b9`。准确版本、二进制及 core 摘要见 [toolchain.json](toolchain.json)。用 [官方工具链](https://www.moonbitlang.com/download/) 和 Python 3.10+ 构建：
 
 ```sh
 moon update
@@ -177,6 +181,8 @@ moon check --target js --deny-warn
 python scripts/build.py
 python scripts/verify.py --report-dir verification
 ```
+
+若要在全新工具链下复验，使用 Python 3.12 和 Node.js 24 运行 `python scripts/hosted.py`。公开下载入口可能随时间更新，文件摘要不匹配时会停止。已有经核验的归档可放在环境变量 `TZ_CI_DOWNLOADS` 指向的目录中，仍逐一核验。
 
 若依赖已下载，构建可加 `--frozen`。若 `moon` 不在 PATH 中，给 `scripts/build.py` 传 `--moon PATH`。Python 对照用 `zoneinfo.ZoneInfo.from_file` 分别读取两份实际 TZif，并逐对穷举比较，独立核对 MoonBit 的 UTC 候选、偏移、时长、冲突集合和退出码。
 

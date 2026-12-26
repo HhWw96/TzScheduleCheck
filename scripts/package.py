@@ -96,6 +96,7 @@ def package(report_dir: Path, node: str = "node") -> dict:
     })
     source.update(directory_inputs(ROOT / "cmd"))
     source.update(directory_inputs(ROOT / "scripts"))
+    source.update(directory_inputs(ROOT / ".github"))
     return {
         "tool_version": version,
         "cli_sha256": evidence["cli_sha256"],
