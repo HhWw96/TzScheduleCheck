@@ -10,6 +10,7 @@ import sys
 
 from build import ROOT, moon_path, tool_environment
 from consumer_check import check
+from portability import check_portability
 
 
 def compare(actual: dict, expected: dict, name: str) -> None:
@@ -74,7 +75,9 @@ def main():
         run(sys.executable, "scripts/verify.py", "--report-dir", reports)
         check(moon, candidate=True, reports=reports)
         proof = verify_reports(reports)
-    print(json.dumps(proof, indent=2))
+    proof["portability"] = check_portability()
+    print("Host timezone checks:", proof["portability"]["runs"], proof["portability"]["result_sha256"])
+    print(json.dumps({k: v for k, v in proof.items() if k != "portability"}, indent=2))
     (ROOT / "dist/ci-result.json").write_text(
         json.dumps(proof, indent=2) + "\n", encoding="utf8", newline="\n"
     )

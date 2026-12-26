@@ -1,21 +1,40 @@
-"""Compare the two CI artifacts for one commit, ignoring OS-specific metadata."""
+"""Compare two independently produced CI artifacts for the same commit."""
+import copy
 import json
 import os
 from pathlib import Path
 import sys
 
 
-def main():
-    jobs = [json.loads(p.read_bytes()) for p in Path(sys.argv[1]).rglob("ci-result.json")]
+def compare(jobs, sha):
     if len(jobs) != 2 or {j["system"] for j in jobs} != {"Windows", "Linux"}:
         raise ValueError("Both runner reports are required")
     for j in jobs:
-        if j["commit"] != os.environ["GITHUB_SHA"] or not j["commit"]:
+        if j["commit"] != sha or not sha:
             raise ValueError("Wrong commit in the CI artifact")
-    for k in ("version", "checks", "reports", "result_sha256"):
-        if jobs[0][k] != jobs[1][k]:
-            raise ValueError(f"Windows and Linux disagree on {k}")
-    print("Windows and Linux agree", jobs[0]["commit"], jobs[0]["result_sha256"])
+        p = j["portability"]
+        if p["runs"] != 21 or len(p["scenarios"]) != 7 or len(p["host_offsets_minutes"]) != 3:
+            raise ValueError("Incomplete host zone checks")
+    for key in ("version", "checks", "reports", "result_sha256", "portability"):
+        if jobs[0][key] != jobs[1][key]:
+            raise ValueError(f"Windows and Linux disagree on {key}")
+
+
+def main():
+    jobs = [json.loads(p.read_bytes()) for p in Path(sys.argv[1]).rglob("ci-result.json")]
+    sha = os.environ["GITHUB_SHA"]
+    compare(jobs, sha)
+    # Exercise the comparison without modifying the uploaded files.
+    changed = copy.deepcopy(jobs)
+    changed[0]["portability"]["scenarios"]["pair-limit"]["exit"] = 1
+    try:
+        compare(changed, sha)
+    except ValueError:
+        print("Negative control: detected incorrect release of an incomplete schedule")
+    else:
+        raise AssertionError("Ignored a change in exit code")
+    print("Windows and Linux agree", sha, jobs[0]["result_sha256"])
+    print("Three host zones", jobs[0]["portability"]["result_sha256"])
 
 
 if __name__ == "__main__":

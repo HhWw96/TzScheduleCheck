@@ -4,11 +4,11 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-## 获取 v0.0.13
+## 获取 v0.0.14
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.13) 下载 `TzScheduleCheck-0.0.13.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.14) 下载 `TzScheduleCheck-0.0.14.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.13`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.13)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.14`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.14)
 
 ## 核对公开日程
 
@@ -38,6 +38,20 @@ python scripts/public_audit.py --live
 [查看公开检查记录](https://github.com/HhWw96/TzScheduleCheck/actions/workflows/ci.yml)。主分支推送、拉取请求和手动触发都会运行只读检查。Windows 和 Ubuntu 各自安装校验过的 MoonBit 工具链及两份依赖，在临时目录生成命令行报告。独立工程逐项核对本轮结果，再与仓库的预期报告对照。将模拟冲突的预期判定临时改错，检查应能发现差异。最后比较同一提交的两份业务结果摘要。
 
 本仓库提供本地持续集成入口 `python scripts/ci.py`，执行格式、严格类型检查、MoonBit 测试、构建和 Python 交叉检查。安装工具链、Node 和 Python 后在仓库根目录运行。也可用 `git -c core.hooksPath=scripts/hooks push origin HEAD:main` 仅对本次推送启用检查。该钩子检查当前分支且要求工作区干净。
+
+### 在不同机器上核对同一份结果
+
+解压运行包后执行 `python scripts/portability.py`。源码工程需先构建。脚本只改变子进程的 `TZ`，不会修改电脑时区。它先检查 Node.js 实际使用的时差，再在 UTC、温哥华和加德满都各跑 7 组，共 21 次。每组都核对真实的进程退出码与完整 JSON，脚本本身在所有断言通过时返回 0。
+
+| 模拟场景 | 命令行预期 | 需要核对的事实 |
+| --- | --- | --- |
+| 跨日期、加入占用、首尾相接 | 0 → 1 → 0 | 同一笔当地预约跨过 UTC 午夜。固定占用造成 900 秒重叠，改至刚好接壤后消失。 |
+| 仅 UTC 固定 | 0 | UTC 预约不移动。 |
+| 时间缺失或有两个候选 | 2 | 两笔需要决定，已选定的另一笔可正常换算。 |
+| 扫描上限 | 2 | 已检查 50,000 对，尚未发现新增冲突，不能据此放行。 |
+| 冲突输出上限 | 2 | 保留已确认的 1,000 对。仍有未检查部分，先处理完整性。 |
+
+每个系统分别生成 `dist/ci-result.json`。两端对照同一提交的 8 份常规报告和以上 7 份边界报告，保存各自的 CLI 摘要。版本和业务结果必须一致，编译产物按平台记录。运行环境、平台工具链及依赖校验值见 [toolchain.json](toolchain.json)。
 
 ## 让一个新项目检查升级
 
