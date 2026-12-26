@@ -58,7 +58,11 @@ def audit(runtime, source, moon):
     for key, data in expected.items():
         require(data == module[key], "Module differs: " + key)
     common = run.keys() & src.keys()
-    require(run.keys() - common == {"dist/tzschedule.js", "dist/review.html"},
+    generated = {"dist/tzschedule.js", "dist/review.html"}
+    if int(version.split(".")[-1]) >= 20:
+        generated.add("dist/calendar.js")
+        require(receipt["calendar_sha256"] == digest(run["dist/calendar.js"]), "Calendar digest mismatch")
+    require(run.keys() - common == generated,
             "Unmatched runtime file")
     require({"LICENSE", "THIRD_PARTY.md", "README.md", "verification/acceptance.json"} <= common,
             "Missing attribution or acceptance report")

@@ -15,7 +15,17 @@ const demo = [
   ['paraguay','混合排程','巴拉圭 · 模拟预约']
 ]
 function load(path,label,source){
-  const r=JSON.parse(readFileSync(path,'utf8'))
+  const src=JSON.parse(readFileSync(path,'utf8'))
+  const wrapper=Object.hasOwn(src,'report')
+  const r=wrapper?src.report:src
+  if(!r)throw new Error('No usable intervals. Check calendar issues and filters before plotting.')
+  if(wrapper && (!Array.isArray(src.audit)||!Array.isArray(src.issues)||
+    src.version!==r.tool_version || src.included!==r.events?.length ||
+    src.audit.filter(a=>a.state==='review').length!==src.issues.length ||
+    src.audit.filter(a=>['included','replaced'].includes(a.state)).length!==src.included ||
+    src.complete!==(src.exit_code!==2) || src.exit_code!==(src.issues.length?2:r.exit_code) ||
+    src.normalized_sha256!==r.workload_sha256 || !['mapped_resources','schedule_only'].includes(src.scope)))
+    throw new Error('Calendar status differs from the enclosed core report')
   if(r.schema_version!==1 || !r.summary || !Array.isArray(r.events) ||
      !Array.isArray(r.new_conflicts) || typeof r.complete!=='boolean' ||
      ![0,1,2].includes(r.exit_code) || !r.old?.release || !r.new?.release ||
@@ -30,7 +40,8 @@ function load(path,label,source){
       r.affected_events.filter(a=>a.needs_review).length!==r.summary.unresolved_events ||
       r.affected_events.reduce((n,a)=>n+a.new_conflict_count,0)!==2*r.new_conflicts.length))
     throw new Error('Inconsistent affected bookings')
-  return {label,source,hasImpact:Array.isArray(r.affected_events),version:r.tool_version,old:r.old.release,next:r.new.release,exit:r.exit_code,
+  return {label,source,hasImpact:Array.isArray(r.affected_events),version:r.tool_version,old:r.old.release,next:r.new.release,exit:wrapper?src.exit_code:r.exit_code,
+    calendar:wrapper?{scope:src.scope, issues:src.issues, window:src.window, audit:src.audit}:undefined,
     digest:r.workload_sha256,summary:r.summary,events:r.events.map(e=>({
       id:e.event_id,resource:e.resource_id,zone:e.tzid,anchor:e.anchor,
       old:e.old.interval,next:e.new.interval,impact:impact.get(e.event_id),
@@ -53,7 +64,24 @@ if(input==='--demo'){
      JSON.stringify(evidence.ubc.start_shifts_seconds)!=='[0,-3600]' ||
      JSON.stringify(evidence.ubc.utc_date_changed)!=='[false,true]')
     throw new Error('Public observation receipt differs from the reviewed findings')
-  publicReport.evidence=evidence
+  const checked=JSON.parse(readFileSync(fromHere('calendar/replays/checks.json'),'utf8'))
+  const sessions=JSON.parse(readFileSync(fromHere('calendar/w3c/reference.json'),'utf8'))
+  if(checked.version!==publicReport.version || checked.fosdem.included!==1079 ||
+    checked.fosdem.unmatched || checked.w3c.unmatched || checked.w3c.cancelled!==2 ||
+    checked.w3c.included!==2 || checked.weekly.overlap_seconds!==900 ||
+    Object.values(sessions).map(x=>x.state).join()!=='included,cancelled,cancelled,included')
+    throw new Error('Missing calendar evidence')
+  publicReport.evidence={...evidence,checked,sessions}
+  for(const [key,title,code] of [
+    ['original','周会重叠',1],['cancelled','单次取消',0],['moved','单次改期',0],['unmatched','例外待核',2]
+  ]){
+    const item=load(fromHere('calendar/replays/'+key+'.json'),title,'模拟周会 · 温哥华独占房间')
+    if(item.exit!==code||item.version!==checked.version||checked.weekly.cases[key]!==code ||
+       item.calendar.audit.filter(e=>e.uid==='meeting'&&e.recurrence_id).length!==3)
+      throw new Error('Weekly decision mismatch')
+    item.week=key
+    reports.push(item)
+  }
 }
 const template=readFileSync(fromHere('timeline.html'),'utf8')
 const data=JSON.stringify(reports).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')

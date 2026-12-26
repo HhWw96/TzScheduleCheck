@@ -80,6 +80,12 @@ def main() -> int:
         check(moon, candidate=True, reports=results)
         from portability import check_portability
         portability = check_portability(args.node)
+        from calendar_app import compile_app, self_test
+        with tempfile.TemporaryDirectory(prefix="calendar-release-") as temp:
+            folder = Path(temp)
+            app = compile_app(folder, True, moon)
+            self_test(app,folder)
+            shutil.copyfile(app, DIST/"calendar.js")
         delivery = package(results, args.node)
         delivery["portability"] = portability
         delivery["extracted_bundle_exit_codes"] = replay_bundle(

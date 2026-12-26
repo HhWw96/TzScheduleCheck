@@ -1,0 +1,56 @@
+{
+  "cases": {
+    "adjacent": 0,
+    "duplicate": 2,
+    "overlap": 1,
+    "partial": 2,
+    "room": 2,
+    "unknown_in_batch": 2,
+    "unsupported": 2,
+    "zone": 2
+  },
+  "fosdem": {
+    "checked_sha256": "bc5da4253ea3c8c8f5b0e3ae255671548c950ad58af691c6cd200e2c8c29e6d2",
+    "controls": {
+      "location": "10003@fosdem-2026@fosdem.org",
+      "missing": "10003@fosdem-2026@fosdem.org",
+      "utc_start": "10003@fosdem-2026@fosdem.org"
+    },
+    "included": 1079,
+    "locations": 37,
+    "scope": "schedule_only",
+    "unmatched": 0
+  },
+  "result_sha256": "6392e5f1d398b410c9d183f4174843cdf8ce47b367a351ee172b5f071a5e70fa",
+  "version": "0.0.20",
+  "w3c": {
+    "cancelled": 2,
+    "fields_sha256": "9c075477b3c2fe333eba6e4a6dc53cfe29c58024519e52e94f560876db63a795",
+    "included": 2,
+    "missing_notice_detected": [
+      "20261028T120000"
+    ],
+    "scope": "schedule_only",
+    "unmatched": 0
+  },
+  "weekly": {
+    "cases": {
+      "cancelled": 0,
+      "contradiction": 2,
+      "daily": 2,
+      "exclude": 0,
+      "limit": 2,
+      "moved": 0,
+      "original": 1,
+      "range": 2,
+      "two_actions": 2,
+      "unbounded": 2,
+      "unknown": 2,
+      "unmatched": 2
+    },
+    "duplicate_detected": true,
+    "overlap_seconds": 900,
+    "result_sha256": "b43924de9a50dec79e2be82f3bf3ae306db81dba81738d336f3cece77e9d8414",
+    "windows": 3
+  }
+}

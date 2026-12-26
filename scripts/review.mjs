@@ -31,7 +31,7 @@ function review() {
       names.add(name)
     }
     const required=source ? ['moon.mod','scripts/review.mjs'] :
-      ['dist/tzschedule.js','dist/review.html','verification/acceptance.json','scripts/review.mjs','scripts/report.mjs','scripts/timeline.html']
+      ['dist/tzschedule.js','dist/calendar.js','dist/review.html','verification/acceptance.json','scripts/review.mjs','scripts/report.mjs','scripts/timeline.html']
     for(const key of required)assert(names.has(key),'Missing manifest entry: '+key)
     results.files_verified=names.size
   }
@@ -86,11 +86,34 @@ function review() {
     results.checks.push({name,exit,complete:result.complete,conflicts,affected,changed:result.summary.changed_events})
     if(!jsonMode) console.log('OK',name,'exit',exit,'new pairs',conflicts)
   }
+  const checks=JSON.parse(file('scripts/calendar/replays/checks.json'))
+  assert.equal(checks.version,recorded.tool_version)
+  assert.equal(checks.fosdem.included,1079)
+  assert.equal(checks.w3c.cancelled,2)
+  assert.equal(checks.weekly.duplicate_detected,true)
+  results.calendar=[]
+  for(const [key,exit,conflicts,total] of [
+    ['original',1,1,4],['cancelled',0,0,3],['moved',0,0,4],['unmatched',2,1,4]
+  ]){
+    const path='scripts/calendar/weekly/'+key+'.ics'
+    const actual=JSON.parse(run(['dist/calendar.js',path,'scripts/calendar/rooms.json',
+      'examples/tzdb/2026a','examples/tzdb/2026b'],exit))
+    assert.deepEqual(actual,JSON.parse(file('scripts/calendar/replays/'+key+'.json')))
+    assert.equal(actual.calendar_sha256,sha(file(path)))
+    assert.equal(actual.included,total)
+    assert.equal(actual.exit_code,exit)
+    assert.equal(actual.report.new_conflicts.length,conflicts)
+    assert.equal(actual.complete,exit!==2)
+    assert.equal(actual.issues.length,exit===2?1:0)
+    if(conflicts)assert.equal(actual.report.new_conflicts[0].new_overlap.duration_seconds,900)
+    results.calendar.push({name:key,exit,conflicts,total})
+    if(!jsonMode)console.log('Weekly',key,'exit',exit,'new pairs',conflicts)
+  }
   const generated=run(['scripts/report.mjs','--demo','-'],0,true)
   results.report_sha256=sha(file('dist/review.html'))
   assert.equal(sha(generated),results.report_sha256,'Offline report differs')
   results.report_matches=true
   if(jsonMode)console.log(JSON.stringify(results))
-  else console.log('8/8 cases verified. Offline timeline reproduced. Open dist/review.html.')
+  else console.log('8/8 cases verified. 4/4 calendar replays matched. Offline timeline reproduced. Open dist/review.html.')
 }
 try{review()}catch(err){console.error('Verification failed:',String(err.message).slice(0,1000));process.exitCode=1}

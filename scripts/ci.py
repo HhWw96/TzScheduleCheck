@@ -80,9 +80,15 @@ def main():
         run("node", "scripts/report.mjs", "--demo", timeline, reports)
         proof["timeline_sha256"] = hashlib.sha256(timeline.read_bytes()).hexdigest()
     proof["portability"] = check_portability()
-    proof["calendar"] = json.loads(subprocess.check_output(
-        [sys.executable, "scripts/calendar_app.py", "--candidate", "--self-test"],
-        cwd=ROOT, env=env, timeout=210))
+    with TemporaryDirectory(prefix="calendar-ci-") as app_dir:
+        app = Path(app_dir)/"calendar.js"
+        proof["calendar"] = json.loads(subprocess.check_output(
+            [sys.executable, "scripts/calendar_app.py", "--candidate", "--self-test", "--build", app],
+            cwd=ROOT, env=env, timeout=210))
+        proof["calendar_cli_sha256"] = hashlib.sha256(app.read_bytes()).hexdigest()
+        # Keep the checked executable available to the offline reviewer.
+        (ROOT / "dist/calendar.js").write_bytes(app.read_bytes())
+    run(sys.executable, "scripts/test_calendar_report.py")
     print("Host timezone checks:", proof["portability"]["runs"], proof["portability"]["result_sha256"])
     print(json.dumps({k: v for k, v in proof.items() if k != "portability"}, indent=2))
     (ROOT / "dist/ci-result.json").write_text(

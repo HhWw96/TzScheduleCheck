@@ -1,6 +1,14 @@
 # 日历预检应用
 
-从安装公开库开始。请在项目根目录或解压的运行包中操作。使用 Python 3.11+、MoonBit、Node.js 22.13+。首次安装需要网络，编译后的 JS 与输入文件可单独带到离线电脑。选择一个尚不存在的输出路径。
+运行包中已附带独立应用，可以直接运行以下命令。示例返回 1，表示检测到新增重叠。将文件名改成 moved.ics 再检查，返回 0。
+
+```sh
+node dist/calendar.js scripts/calendar/weekly/original.ics scripts/calendar/rooms.json examples/tzdb/2026a examples/tzdb/2026b
+```
+
+将标准输出保存为 UTF-8 JSON 后，可运行 `node scripts/report.mjs result.json result.html`。如果没有有效时段，请直接查看 JSON 中的原因和去向。下方介绍如何从公开库重新编译。
+
+请在项目根目录或解压的运行包中操作。使用 Python 3.11+、MoonBit、Node.js 22.13+。首次安装需要网络，编译后的 JS 与输入文件可单独带到离线电脑。选择一个尚不存在的输出路径。
 
 ```sh
 moon update

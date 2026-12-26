@@ -4,19 +4,25 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 程序使用 MoonBit 实现输入校验、时间语义、冲突判定和报告，借用 MoonBit 的 TZif 解析库。命令行编译成 JavaScript，Node 负责本地文件、SHA-256 和退出码。运行时使用 Node.js 22 LTS 或更新版本，本机已用 Node.js 24.13.0 验证。无需网络、系统时区库、Python 或 MoonBit 工具链。
 
-**[五分钟复现指南](REVIEW.md)** · 打开运行包的 `dist/review.html`，先选“公开日程”，再看“原始日程 → 加入占用 → 改期复检 → 待确认”。真实日程里一场讲座按新规则推算会提前一小时。独立模拟展示一次 15 分钟的新增冲突，以及改期后如何放行。
+**[五分钟复现指南](REVIEW.md)** · 打开运行包的 `dist/review.html`，先选“公开日程”，再看“周会重叠 → 单次取消 → 单次改期 → 例外待核”。公开记录可核对导入、取消及时间变化。独立模拟展示 15 分钟的新增冲突和单次改期后的复检。
 
-**[用自己的日历预检](scripts/calendar/README.md)** · 可选的独立 MoonBit 应用读入 iCalendar 和地点映射，逐条标记去向。构建应用需要 Python、MoonBit 和 Node，运行已编译的应用只需 Node。
+**[用自己的日历预检](scripts/calendar/README.md)** · 运行包自带编译好的独立 MoonBit 应用。Node.js 22.13+ 即可预检 iCalendar。检查依据可追溯到原定场次，遇到未匹配的取消会要求复核。
+
+```sh
+node dist/calendar.js scripts/calendar/weekly/original.ics scripts/calendar/rooms.json examples/tzdb/2026a examples/tzdb/2026b
+```
+
+这份模拟日程返回 1。改用 `moved.ics` 返回 0。用 `unmatched.ics` 返回 2，已发现的冲突仍会保留。
 
 **[公开大会逐条对照](scripts/calendar/README.md#fosdem-2026)** · 用 `python scripts/fosdem.py --live` 复验官方 iCalendar 对 XML 的 1,079 条记录。去掉 `--live` 可用随包数据。
 
 **[核对周期预约](scripts/calendar/README.md#每周预约与例外)** · 四周 W3C 日程的两次取消可以追溯到公示。另有独占房间模拟示例，支持单次改期、复检和异常定位。
 
-## 获取 v0.0.19
+## 获取 v0.0.20
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.19) 下载 `TzScheduleCheck-0.0.19.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.20) 下载 `TzScheduleCheck-0.0.20.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.19`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.19)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.20`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.20)
 
 ## 在 MoonBit 中构造预约
 
@@ -65,7 +71,7 @@ python scripts/public_audit.py --live
 | 扫描上限 | 2 | 已检查 50,000 对，尚未发现新增冲突，不能据此放行。 |
 | 冲突输出上限 | 2 | 保留已确认的 1,000 对。仍有未检查部分，先处理完整性。 |
 
-每个系统分别生成 `dist/ci-result.json`。两端对照同一提交的 8 份常规报告、以上 7 份边界报告和由当次结果生成的离线 HTML，保存各自的 CLI 摘要。版本和业务结果必须一致，编译产物按平台记录。运行环境、平台工具链及依赖校验值见 [toolchain.json](toolchain.json)。
+每个系统分别生成 `dist/ci-result.json`。两端对照同一提交的 8 份常规报告、以上 7 份边界报告、独立应用的导入与周会结果、两组新增公开样本，以及由当次结果生成的离线 HTML，保存各自的 CLI 摘要。版本和业务结果必须一致，编译产物按平台记录。运行环境、平台工具链及依赖校验值见 [toolchain.json](toolchain.json)。
 
 ## 让一个新项目检查升级
 
@@ -93,7 +99,7 @@ node scripts/report.mjs verification/paraguay.json local.html
 
 从本版 GitHub Release 下载不带 `-source` 的 ZIP，先用发布页的 .sha256 文件核对归档，再解压。演示只需要 Node.js 22 或更高版本，无需登录或联网。
 
-1. 双击 `dist/review.html`。“公开日程”先查看两组核对结果。在“原始日程”中，两场本地活动的 UTC 时间都提前一小时，仍然首尾相接。
+1. 双击 `dist/review.html`。“公开日程”先查看四组核对结果。在“原始日程”中，两场本地活动的 UTC 时间都提前一小时，仍然首尾相接。
 2. 切换到“加入占用”。模拟占用从 UTC 18:00 到 18:30，第一场活动变为 18:15 至 18:45。两条橙色斜纹对应同一对预约，重叠 15 分钟。
 3. 切换到“改期复检”。模拟占用改到 17:45 至 18:15，新增冲突消失。“公开日程”对照 24 场 PyCon 教程，“待确认”演示有歧义时暂停。
 4. 在解压目录运行以下命令，核对归档内部文件、8 份命令行结果和重新生成的 HTML。
@@ -102,7 +108,7 @@ node scripts/report.mjs verification/paraguay.json local.html
 node scripts/review.mjs
 ```
 
-成功时输出 `8/8 cases verified` 并返回 0。使用 `--json` 可读取机器结果。这里检查的是示例是否符合预期，单份日程的业务退出码仍按下文的 0、1、2 判定。离线报告含 7 个选项，PyCon 的 CSV 和 JSON 分开复验、合并展示。
+成功时输出 `8/8 cases verified` 并返回 0。使用 `--json` 可读取机器结果。这里检查的是示例是否符合预期，单份日程的业务退出码仍按下文的 0、1、2 判定。另有 4 份日历从 ICS 重新生成并逐项比对。离线报告含 11 个选项，PyCon 的 CSV 和 JSON 分开复验、合并展示。
 
 **证据边界。** 公开教程用于验证原始 UTC 记录和输入格式。新增冲突来自真实规则与模拟预约的组合，未声称有场馆实际事故或独立用户采用。独立工程演示的是 Mooncakes 包的可接入性。
 
@@ -215,7 +221,7 @@ python scripts/prepare_snapshot.py --release 2024b --zoneinfo path/to/compiled-z
 
 区间定义为 `[start, end)`，相接不视为冲突。固定时长按经过秒数计算，墙钟结束时两版分别解出 UTC 端点。报告的结束偏移取排他终点那一刻的偏移。每对事件在新版重叠、旧版两条都已解析且不重叠，才算新增。旧版未解析而新版重叠的事件对会单独计入 `overlaps_without_old_baseline`。报告按字典序稳定输出，相同字节不受本机时区或当前日期影响。对比最多检查 50,000 个新版重叠对并保留 1,000 对新增冲突，达到上限且还有结果待检查时退出 `2`，汇总是部分结果。
 
-本版覆盖已展开事件的独占资源预检。资源容量、多资源事件、自动识别时区改名、ICS/RRULE 自动展开和自动改期留到后续。导出的 UTC 时刻和 TZID 不能单独证明当初采用了哪种锚定语义。
+核心库处理已展开的独占预约。独立应用支持单次预约和每周同一天、最多 52 次的有限系列，能处理单次排除、取消和改期。暂不处理资源容量、多资源事件、自动识别时区改名、其他重复规则和自动改期。导出的 UTC 时刻和 TZID 不能单独证明当初采用了哪种锚定语义。
 
 ## 构建与验证
 

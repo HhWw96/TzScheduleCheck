@@ -80,7 +80,7 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def self_test(cli, root):
+def self_test(cli, root, replay_dir=None):
     original = (APP/"demo.ics").read_text("utf8")
     cases = {
         "overlap": (original, 1),
@@ -89,6 +89,8 @@ def self_test(cli, root):
         "room": (original.replace("LOCATION:Lab", "LOCATION:Unknown", 1), 2),
         "unsupported": (original.replace("UID:fixed", "UID:fixed\nRDATE:20261110T233000Z"), 2),
         "duplicate": (original.replace("UID:fixed", "UID:meeting"), 2),
+        "unknown_in_batch": (original.replace("END:VCALENDAR",
+            "BEGIN:VEVENT\nUID:bad-zone\nLOCATION:Lab\nDTSTART;TZID=Etc/Unknown:20261109T223000\nDURATION:PT1H\nEND:VEVENT\nEND:VCALENDAR"), 2),
         "partial": (original.replace("END:VCALENDAR", "BEGIN:VEVENT\nUID:incomplete\nEND:VEVENT\nEND:VCALENDAR"), 2),
     }
     results = {}
@@ -98,7 +100,7 @@ def self_test(cli, root):
         r = invoke(cli, path)
         if r["exit_code"] != code or not r.get("audit") or (code == 2 and not r["issues"]):
             raise ValueError((key, str(r)[:800]))
-        if key in ("overlap", "partial"):
+        if key in ("overlap", "partial", "unknown_in_batch"):
             pair, = r["report"]["new_conflicts"]
             if pair["new_overlap"]["duration_seconds"] != 900:
                 raise ValueError(pair)
@@ -109,7 +111,18 @@ def self_test(cli, root):
     proof["fosdem"] = fosdem.verify(cli,root)
     import w3c, weekly_cases
     proof["w3c"] = w3c.verify(cli,root)
-    proof["weekly"] = weekly_cases.verify(cli,root)
+    generated = root/"replays"
+    generated.mkdir()
+    proof["weekly"] = weekly_cases.verify(cli,root,generated)
+    (generated/"checks.json").write_bytes((json.dumps(proof,indent=2,sort_keys=True)+"\n").encode())
+    if replay_dir:
+        shutil.copytree(generated,replay_dir)
+    else:
+        saved = APP/"replays"
+        actual = {f.name:f.read_bytes() for f in generated.iterdir()}
+        known = {f.name:f.read_bytes() for f in saved.iterdir() if f.is_file()}
+        if actual != known:
+            raise ValueError("published replay differs from the current calendar application")
     return proof
 
 
@@ -120,7 +133,10 @@ def main():
     parser.add_argument("--build", type=Path, help="output file for node")
     parser.add_argument("--export", type=Path, help="create a new standalone MoonBit project")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--replay-output",type=Path,help="write newly verified reports to a new directory")
     args = parser.parse_args()
+    if args.replay_output and not args.self_test:
+        parser.error("--replay-output requires --self-test")
     if not (args.export or args.build or args.self_test):
         parser.error("select --export, --build or --self-test")
     if args.export:
@@ -133,7 +149,7 @@ def main():
                 with args.build.open("xb") as dest:
                     dest.write(cli.read_bytes())
             if args.self_test:
-                print(json.dumps(self_test(cli, root), sort_keys=True))
+                print(json.dumps(self_test(cli, root, args.replay_output), sort_keys=True))
 
 
 if __name__ == "__main__":

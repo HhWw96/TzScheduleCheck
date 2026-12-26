@@ -65,7 +65,7 @@ fn run() -> (Json, Int32) raise {
   guard doc.length() == 1 && doc[0].kind == "VCALENDAR" else {
     fail("expected one VCALENDAR")
   }
-  let input = collect(doc[0], rooms, fosdem)
+  let input = available_zones(collect(doc[0], rooms, fosdem))
   let normalized : Json = {
     "schema_version": 1,
     "events": Json::array(input.rows),
