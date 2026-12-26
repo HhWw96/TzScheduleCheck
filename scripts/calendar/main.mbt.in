@@ -43,8 +43,18 @@ fn snapshot(dir : String, ids : Array[String]) -> @check.Snapshot raise {
 ///|
 fn run() -> (Json, Int32) raise {
   let fosdem = argument(4) == "--fosdem-2026"
-  guard argument(3) != "" && (argument(4) == "" || fosdem) && argument(5) == "" else {
-    fail("usage: node calendar.js INPUT.ics ROOMS.json OLD_DIR NEW_DIR")
+  let range_ok = if argument(5) != "" {
+    !fosdem &&
+    date_bound(argument(4)) &&
+    date_bound(argument(5)) &&
+    argument(4) < argument(5)
+  } else {
+    argument(4) == "" || fosdem
+  }
+  guard argument(3) != "" && range_ok && argument(6) == "" else {
+    fail(
+      "usage: node calendar.js INPUT.ics ROOMS.json OLD_DIR NEW_DIR [FROM TO]",
+    )
   }
   let raw = read(argument(0), 16 * 1024 * 1024)
   let mapping = read(argument(1), 512 * 1024)
@@ -73,8 +83,16 @@ fn run() -> (Json, Int32) raise {
       code = result.exit_code()
     }
   }
+  if input.rows.is_empty() && input.issues.is_empty() {
+    code = 0
+  }
   let answer : Json = {
     "version": @json.to_json(@check.version),
+    "window": if argument(5) == "" {
+      Json::null()
+    } else {
+      Json::array([Json::string(argument(4)), Json::string(argument(5))])
+    },
     "scope": Json::string(
       if fosdem {
         "schedule_only"

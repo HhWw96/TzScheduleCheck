@@ -34,3 +34,26 @@ python scripts/fosdem.py --live
 3. 1,079 条记录涉及 37 种地点文本。scope 为 schedule_only，仅验证导入和换算，无法认定独占或批准房间排程。人为从结果去掉一场、改错地点、将 UTC 错移一小时，核对器应各自定位到对应 UID 和字段。
 
 数据来源为 FOSDEM 2026，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 缩减和转换。详情见 [THIRD_PARTY.md](../../THIRD_PARTY.md)。
+
+## 每周预约与例外
+
+重复规则仅接收 `FREQ=WEEKLY;COUNT=N`，从 DTSTART 起每七个当地日期一次，N 为 1 到 52。用 EXDATE 排除一次，或用同一 UID 和原定的 RECURRENCE-ID 指定例外。取消记录写 STATUS:CANCELLED。改期记录写 STATUS:CONFIRMED 和完整的新起止与地点。原定时间与例外要使用一致的时区。保留原始 UID、原定时间、主记录和例外记录的输入序号，便于从报告回溯。
+
+```sh
+node calendar.js scripts/calendar/weekly/original.ics scripts/calendar/rooms.json examples/tzdb/2026a examples/tzdb/2026b 2026-11-01 2026-12-01
+```
+
+两个可选日期限定**实际起点**，含首日、不含末日。当地预约用所在时区日期，固定 UTC 占用用 UTC 日期。先处理所有例外再筛选，因此移入和移出都按新时间判断。此筛选用于核对起点，可能漏掉窗口外开始的跨界占用。正式重叠检查请省略日期，对完整输入执行。有效场次为零时 report 可以为空，仍保留 audit。单项排除、取消、替换和范围外分别显示 excluded、cancelled、replaced 和 outside。
+
+**模拟**占用仅见 [weekly](weekly)。每周温哥华 16 时的预约和 11 月 9 日 UTC 23:30–23:45 的独占占用返回 1。把文件名换为 cancelled.ics、moved.ics、unmatched.ics，依次得到 0、0、2。两端周不变，改期后只有一次 17 时的预约。未匹配的取消会保留查到的重叠，整体结果优先为 2。无上限、其他频率、RANGE、矛盾例外和超限系列都要求复核。独立核对用 Python zoneinfo 从同一 TZif 解码并逐对检查 UTC 区间。
+
+## W3C 四周记录
+
+```sh
+python scripts/w3c.py --output four-weeks.json
+python scripts/w3c.py --live
+```
+
+由[周会邀请](https://lists.w3.org/Archives/Public/www-style/2026Jul/0002.html)和 [10 月 28 日](https://lists.w3.org/Archives/Public/www-style/2026Oct/0007.html)、[11 月 4 日](https://lists.w3.org/Archives/Public/www-style/2026Oct/0009.html)两条取消通知重建四周输入。只取 2026 年 10 月 21 日至 11 月 11 日间四个星期三，其余日期超出核对范围。对照依据为[逐场日历](https://www.w3.org/events/meetings/f7fc20fd-5d9e-4427-94cd-34268db72ca8/past/?page=2026)公布的起止、偏移和状态，见[来源与摘要](w3c/sources.json)和[四场预期](w3c/reference.json)。在线复验重新解析 7 个页面的有关字段，同时输出当前摘要。
+
+10 月 21 日和 11 月 11 日有效，10 月 28 日与 11 月 4 日取消。纽约当地正午对应 16:00 或 17:00 UTC，属于正常换季。此组只检查日历状态，无法证明实际出席、会议室独占或时区升级导致事故。离线文件由上述事实重建，未转载原始邮件或网页。

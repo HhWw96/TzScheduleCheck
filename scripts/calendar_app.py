@@ -107,6 +107,9 @@ def self_test(cli, root):
              "result_sha256": digest(results)}
     import fosdem
     proof["fosdem"] = fosdem.verify(cli,root)
+    import w3c, weekly_cases
+    proof["w3c"] = w3c.verify(cli,root)
+    proof["weekly"] = weekly_cases.verify(cli,root)
     return proof
 
 

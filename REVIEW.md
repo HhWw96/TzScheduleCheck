@@ -2,7 +2,7 @@
 
 场地管理员要决定能否升级时区规则。先查同一笔预约的 UTC 时间有没有移动，再查同一间房是否因此同时分给两笔预约。时间改变并不必然需要改期。
 
-从 [v0.0.18 发布页](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.18) 下载 `TzScheduleCheck-0.0.18.zip`，对照页面的 SHA-256，解压后打开 `dist/review.html`。界面离线运行。以下演示以已解压为起点。
+从 [v0.0.19 发布页](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.19) 下载 `TzScheduleCheck-0.0.19.zip`，对照页面的 SHA-256，解压后打开 `dist/review.html`。界面离线运行。以下演示以已解压为起点。
 
 | 用时 | 点击或运行 | 怎么判断 |
 | --- | --- | --- |
@@ -22,21 +22,21 @@
 
 ## 查验发布与持续集成
 
-打开本版发布页的提交及 GitHub Actions 链接。核对同一提交的两项系统检查和 `compare` 都已成功，再对照[交付记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.18/verification/releases/v0.0.18/delivery.json)中的运行包和源码包摘要。[依赖与输入许可](THIRD_PARTY.md)和 [MIT 许可](LICENSE)随包保留。
+打开本版发布页的提交及 GitHub Actions 链接。核对同一提交的两项系统检查和 `compare` 都已成功，再对照[交付记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.19/verification/releases/v0.0.19/delivery.json)中的运行包和源码包摘要。[依赖与输入许可](THIRD_PARTY.md)和 [MIT 许可](LICENSE)随包保留。
 
 运行 `python scripts/portability.py` 复验 7 组边界条件 × 3 个进程时区。达到 50,000 对扫描上限或 1,000 对输出上限，都必须返回 2，并保留已确认的冲突。Windows 和 Ubuntu 分别核对后比较业务结果。
 
-安装 MoonBit 后运行以下两条命令。它们在一个空工程安装指定版本的 [Mooncakes 库](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.18)，核对受影响预约的编号和起止、冲突双方和交集、未决原因及退出码。
+安装 MoonBit 后运行以下两条命令。它们在一个空工程安装指定版本的 [Mooncakes 库](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.19)，核对受影响预约的编号和起止、冲突双方和交集、未决原因及退出码。
 
 ```sh
 moon update
 python scripts/consumer_check.py
 ```
 
-要进一步核对归档，把 GitHub 的两个 ZIP 和 [Mooncakes 原包](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.18.zip)放在当前目录，然后运行下列命令。它读取三个 ZIP，无需解压这三个输入或访问网络。脚本将两个 GitHub 文件的摘要与 Mooncakes 内的交付记录比对，核查清单、共享文件和版本。仍应另从发布页确认来源和摘要。
+要进一步核对归档，把 GitHub 的两个 ZIP 和 [Mooncakes 原包](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.19.zip)放在当前目录，然后运行下列命令。它读取三个 ZIP，无需解压这三个输入或访问网络。脚本将两个 GitHub 文件的摘要与 Mooncakes 内的交付记录比对，核查清单、共享文件和版本。仍应另从发布页确认来源和摘要。
 
 ```sh
-python scripts/check_packages.py TzScheduleCheck-0.0.18.zip TzScheduleCheck-0.0.18-source.zip 0.0.18.zip
+python scripts/check_packages.py TzScheduleCheck-0.0.19.zip TzScheduleCheck-0.0.19-source.zip 0.0.19.zip
 ```
 
 ## 前四轮发布记录
@@ -50,4 +50,4 @@ python scripts/check_packages.py TzScheduleCheck-0.0.18.zip TzScheduleCheck-0.0.
 | [v0.0.13](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.13) · [记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.13/verification/releases/v0.0.13/delivery.json) | [bf57853211](https://github.com/HhWw96/TzScheduleCheck/commit/bf57853211087f04e47eb758c30b572648db26a4) | [通过](https://github.com/HhWw96/TzScheduleCheck/actions/runs/51885981051) | `7f6586b2c0b1` | `6271dd21a96b` | [`a8b0111bfcfd`](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.13.zip) |
 | [v0.0.14](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.14) · [记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.14/verification/releases/v0.0.14/delivery.json) | [0adc66f6c8](https://github.com/HhWw96/TzScheduleCheck/commit/0adc66f6c8cbab7dd9162499044dc4a9ce1ca2c8) | [通过](https://github.com/HhWw96/TzScheduleCheck/actions/runs/51886682530) | `c02630cf18c2` | `a9f6bb336ab5` | [`2825c7e85a2c`](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.14.zip) |
 
-本版的提交号和 Actions 链接写在 [v0.0.18 发布页](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.18)。
+本版的提交号和 Actions 链接写在 [v0.0.19 发布页](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.19)。

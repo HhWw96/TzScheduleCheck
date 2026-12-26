@@ -1,0 +1,41 @@
+{
+  "sources": {
+    "mail0": {
+      "url": "https://lists.w3.org/Archives/Public/www-style/2026Jul/0002.html",
+      "retrieved": "2026-12-26T04:20:42+00:00",
+      "sha256": "b527993e9f278c1a963547eca4eeca170d3d69fa6bf0c0647333a749319cf06f"
+    },
+    "mail1": {
+      "url": "https://lists.w3.org/Archives/Public/www-style/2026Oct/0007.html",
+      "retrieved": "2026-12-26T04:20:38+00:00",
+      "sha256": "d4078d5e3854c6ecf9f9b51c5dee702d6e998feafd9cf3b964c4147b60c185fd"
+    },
+    "mail2": {
+      "url": "https://lists.w3.org/Archives/Public/www-style/2026Oct/0009.html",
+      "retrieved": "2026-12-26T04:20:39+00:00",
+      "sha256": "9a27e6bf65c4c493223aa0dcbde8f82456514386df139bcb20b1f24eaf1de1c9"
+    },
+    "1021": {
+      "url": "https://www.w3.org/events/meetings/f7fc20fd-5d9e-4427-94cd-34268db72ca8/20261021T120000/",
+      "retrieved": "2026-12-26T04:20:37+00:00",
+      "sha256": "b05a90ce3c8d39f6d7f7f974f6f9ded79c3205b45306406be5a7f698a6f224b9"
+    },
+    "1028": {
+      "url": "https://www.w3.org/events/meetings/f7fc20fd-5d9e-4427-94cd-34268db72ca8/20261028T120000/",
+      "retrieved": "2026-12-26T04:20:36+00:00",
+      "sha256": "0bfb0047778d334e5291e3c93975ffbe7c59c22aa6ac1c541f8822765a34c760"
+    },
+    "1104": {
+      "url": "https://www.w3.org/events/meetings/f7fc20fd-5d9e-4427-94cd-34268db72ca8/20261104T120000/",
+      "retrieved": "2026-12-26T04:20:38+00:00",
+      "sha256": "56e22f4be7bea93dd25e9ac1edf55f08f39658f18d5d2fd20826207c7845a525"
+    },
+    "1111": {
+      "url": "https://www.w3.org/events/meetings/f7fc20fd-5d9e-4427-94cd-34268db72ca8/20261111T120000/",
+      "retrieved": "2026-12-26T04:20:37+00:00",
+      "sha256": "00815b0efae8fcd837d4157c81e71426283bcee0b2a9ef8c9b2ba5dfc6cb6a5c"
+    }
+  },
+  "input_sha256": "2f7b205d54782ecf9a7680d07c6ddb64e22903905815b3f96db86adb091680a8",
+  "fields_sha256": "9c075477b3c2fe333eba6e4a6dc53cfe29c58024519e52e94f560876db63a795"
+}
