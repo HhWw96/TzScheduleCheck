@@ -1,5 +1,10 @@
 # 版本记录
 
+## 0.0.17 · 将日历导入独立的 MoonBit 应用
+
+- 新工程读取 iCalendar、地点映射与两版快照，输出原始 UID、去向和核心报告。
+- 加入单次本地及 UTC 预约、首尾相接、重复编号、未知房间和部分导入等双平台测试。遗漏需要复核，已发现重叠仍保留。
+
 ## 0.0.16 · 从 MoonBit 工程直接检查预约
 
 - 新增 Booking、encode_bookings、snapshot_from_bytes 与 check_bytes。保留原有 JSON、CSV 和底层检查接口。

@@ -1,0 +1,107 @@
+///|
+extern "js" fn argument(i : Int32) -> String =
+  #| i => process.argv[2+i] ?? ""
+
+///|
+extern "js" fn file(path : String, limit : Int32) -> Bytes =
+  #| (path, limit) => {
+  #|   const fs=process.getBuiltinModule('fs')
+  #|   try {
+  #|     const st=fs.statSync(path)
+  #|     if(!st.isFile() || st.size>limit) return new Uint8Array()
+  #|     return new Uint8Array(fs.readFileSync(path))
+  #|   } catch { return new Uint8Array() }
+  #| }
+
+///|
+extern "js" fn status(code : Int32) -> Unit =
+  #| n => {process.exitCode=n}
+
+///|
+fn read(path : String, limit : Int32) -> Bytes raise {
+  let b = file(path, limit)
+  guard !b.is_empty() && b.length() <= limit else {
+    fail("missing, empty or oversized input: " + path)
+  }
+  b
+}
+
+///|
+fn snapshot(dir : String, ids : Array[String]) -> @check.Snapshot raise {
+  let raw = read(dir + "/manifest.json", @check.max_manifest_bytes)
+  let meta = @check.parse_manifest(raw)
+  let data : Map[String, Bytes] = Map([])
+  for zone in ids {
+    guard meta.expected_hash(zone) is Some(_) else {
+      fail("zone unavailable: " + zone)
+    }
+    data.set(zone, read(dir + "/zones/" + zone, @check.max_zone_bytes))
+  }
+  @check.snapshot_from_bytes(raw, ids, data)
+}
+
+///|
+fn run() -> (Json, Int32) raise {
+  guard argument(3) != "" && argument(4) == "" else {
+    fail("usage: node calendar.js INPUT.ics ROOMS.json OLD_DIR NEW_DIR")
+  }
+  let raw = read(argument(0), 16 * 1024 * 1024)
+  let mapping = read(argument(1), 512 * 1024)
+  guard @json.parse(@utf8.decode(mapping)) is Object(rooms) else {
+    fail("expected a location-to-room object")
+  }
+  let doc = @ical.parse_calendar(@utf8.decode(raw))
+  guard doc.length() == 1 && doc[0].kind == "VCALENDAR" else {
+    fail("expected one VCALENDAR")
+  }
+  let input = collect(doc[0], rooms)
+  let normalized : Json = {
+    "schema_version": 1,
+    "events": Json::array(input.rows),
+  }
+  let data = @utf8.encode(normalized.stringify())
+  let mut code = 2
+  let mut report = Json::null()
+  if !input.rows.is_empty() {
+    let workload = @check.parse_workload(data)
+    let before = snapshot(argument(2), workload.zones())
+    let after = snapshot(argument(3), workload.zones(candidate=true))
+    let result = @check.check_bytes(data, before, after)
+    report = result.report_json()
+    if input.issues.is_empty() {
+      code = result.exit_code()
+    }
+  }
+  let answer : Json = {
+    "version": @json.to_json(@check.version),
+    "calendar_sha256": @json.to_json(@check.content_sha256(raw)),
+    "mapping_sha256": @json.to_json(@check.content_sha256(mapping)),
+    "normalized_sha256": @json.to_json(@check.content_sha256(data)),
+    "complete": @json.to_json(code != 2),
+    "exit_code": @json.to_json(code),
+    "included": @json.to_json(input.rows.length()),
+    "audit": Json::array(input.log),
+    "issues": Json::array(input.issues),
+    "report": report,
+  }
+  (answer, code)
+}
+
+///|
+fn main {
+  try {
+    let (result, code) = run()
+    println(result.stringify())
+    status(code)
+  } catch {
+    err => {
+      let reason : Json = {
+        "complete": false,
+        "exit_code": 2,
+        "error": @json.to_json(err.to_string()),
+      }
+      println(reason.stringify())
+      status(2)
+    }
+  }
+}

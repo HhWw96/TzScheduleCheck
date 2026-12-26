@@ -15,7 +15,7 @@ def compare(jobs, sha):
         p = j["portability"]
         if p["runs"] != 21 or len(p["scenarios"]) != 7 or len(p["host_offsets_minutes"]) != 3:
             raise ValueError("Incomplete host zone checks")
-    for key in ("version", "checks", "reports", "result_sha256", "timeline_sha256", "portability"):
+    for key in ("version", "checks", "reports", "result_sha256", "timeline_sha256", "portability", "calendar"):
         if jobs[0][key] != jobs[1][key]:
             raise ValueError(f"Windows and Linux disagree on {key}")
 

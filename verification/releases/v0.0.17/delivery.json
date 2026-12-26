@@ -1,0 +1,93 @@
+{
+  "tool_version": "0.0.17",
+  "cli_sha256": "e1d194aac6f0e9cd9595750c8de878b926e76163daf18a2df7a378b2a2e9c289",
+  "checks_passed": 81,
+  "runtime": {
+    "file": "TzScheduleCheck-0.0.17.zip",
+    "sha256": "d634b36284f5b20a44a75e3a3570c7ff4c7d0de3208dcbc85ccdaa76569ee091",
+    "files": 66
+  },
+  "source": {
+    "file": "TzScheduleCheck-0.0.17-source.zip",
+    "sha256": "35531e5c09552ab1b10938d3c1a5ecf5310f226692a9dc2b15f52e7b19f7afb0",
+    "files": 95
+  },
+  "portability": {
+    "host_offsets_minutes": {
+      "UTC": 0,
+      "America/Vancouver": 480,
+      "Asia/Kathmandu": -345
+    },
+    "scenarios": {
+      "cross-date": {
+        "exit": 0,
+        "complete": true,
+        "truncated": false,
+        "affected": 1,
+        "pairs": 0,
+        "sha256": "88ec4eca52857713ba954efb6051d02b3a534b47258b18add38b6e17d1d15b3f"
+      },
+      "added": {
+        "exit": 1,
+        "complete": true,
+        "truncated": false,
+        "affected": 2,
+        "pairs": 1,
+        "sha256": "4d0c657ef58f42ee8925af9bb0dbcd70efbcf339432453cdfa3e6e5d4d8a8d83"
+      },
+      "adjacent": {
+        "exit": 0,
+        "complete": true,
+        "truncated": false,
+        "affected": 1,
+        "pairs": 0,
+        "sha256": "8765c8e87b0c2b66cff1dd06655f96e3054a2d05123449c142c5a1b97817a9d9"
+      },
+      "fixed-utc": {
+        "exit": 0,
+        "complete": true,
+        "truncated": false,
+        "affected": 0,
+        "pairs": 0,
+        "sha256": "d400ac1193874a96ffb8f9b3d96012e6e4836d85ab05da7279196a88da012d29"
+      },
+      "gap-fold": {
+        "exit": 2,
+        "complete": false,
+        "truncated": false,
+        "affected": 2,
+        "pairs": 0,
+        "sha256": "acdabf5f657936adcaef6d2c8561a8b60f591e70baf01c38d065a01a03c9a380"
+      },
+      "scan-limit": {
+        "exit": 2,
+        "complete": false,
+        "truncated": true,
+        "affected": 0,
+        "pairs": 0,
+        "sha256": "e28c29b945267517c497c8d272587e27efe674361e51eea4dd6d2b768e1f4023"
+      },
+      "pair-limit": {
+        "exit": 2,
+        "complete": false,
+        "truncated": true,
+        "affected": 71,
+        "pairs": 1000,
+        "sha256": "4f3677b06810f37427fd87f39203c576ad65a5bb9547b4d52345c9f888cb2f94"
+      }
+    },
+    "runs": 21,
+    "result_sha256": "94783925b0c276e197ffd75ea1a7a5831f62bb9335a6179d1cad2d23b8fa000f"
+  },
+  "extracted_bundle_exit_codes": {
+    "paraguay": 1,
+    "dst": 2,
+    "pycon-us-2025-tutorials": 0,
+    "chile": 1,
+    "pycon-us-2025-tutorials-csv": 0,
+    "vancouver-control": 0,
+    "vancouver-conflict": 1,
+    "vancouver-fixed": 0
+  },
+  "compiler": "v1.0.0-rc3+59b6157b9 (2026-12-22)"
+}

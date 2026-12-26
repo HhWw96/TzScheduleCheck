@@ -1,0 +1,135 @@
+"""Build a stand-alone MoonBit application. Uses the registry unless --candidate is explicit."""
+from pathlib import Path
+from build import ROOT, moon_path, tool_environment
+import argparse, json, tempfile, shutil, subprocess, re, hashlib
+
+APP = ROOT/"scripts/calendar"
+SNAP = ROOT/"examples/tzdb"
+LIB = "HhWw96/tzschedulecheck"
+NAME = "local/tz_calendar"
+
+
+def version():
+    if (ROOT/"moon.mod").is_file():
+        return re.search(r'^version = "(.*?)"', (ROOT/"moon.mod").read_text("utf8"), re.M)[1]
+    return json.loads((ROOT/"verification/acceptance.json").read_bytes())["tool_version"]
+
+
+def export(app):
+    app.mkdir()
+    (app/"moon.mod").write_text(f'''name = "{NAME}"
+version = "0.1.0"
+preferred_target = "js"
+import {{
+  "{LIB}@{version()}",
+  "justinwongcn/moon-ical@0.6.0",
+}}
+''', encoding="utf8", newline="\n")
+    (app/"moon.pkg").write_text('''import {
+  "HhWw96/tzschedulecheck" @check,
+  "justinwongcn/moon-ical" @ical,
+  "justinwongcn/moon-ical/ical/model" @model,
+  "justinwongcn/moon-ical/ical/text" @text,
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
+''', encoding="utf8", newline="\n")
+    for template in APP.glob("*.mbt.in"):
+        shutil.copyfile(template, app/template.stem)
+
+
+def compile_app(root, candidate, moon):
+    app = root/"calendar"
+    export(app)
+    env = tool_environment(moon)
+    def run(*args, cwd=app):
+        p = subprocess.run([moon, *args], env=env, cwd=cwd, stdout=subprocess.PIPE, timeout=150)
+        if p.returncode:
+            raise RuntimeError(p.stdout.decode("utf8", "replace"))
+        return p.stdout
+    if candidate:
+        lib = root/"candidate"
+        lib.mkdir()
+        for pattern in ["*.mbt", "moon.mod", "moon.pkg"]:
+            for src in ROOT.glob(pattern):
+                shutil.copyfile(src, lib/src.name)
+        run("work", "init", "candidate", "calendar", cwd=root)
+    raw = run("build", ".", "--target", "js", "--release", "--deny-warn", "--output-json")
+    items = [json.loads(s) for s in raw.splitlines() if s.startswith(b"{")]
+    artifact, = [Path(o["path"]) for o in items if o.get("$message_type") == "artifact" and o.get("package") == NAME]
+    if artifact.suffix != ".js" or not artifact.is_file():
+        raise ValueError("calendar.js missing")
+    return artifact
+
+
+def invoke(cli, path, rooms=APP/"rooms.json", old=SNAP/"2026a", new=SNAP/"2026b", *extra):
+    p = subprocess.run(["node", cli, path, rooms, old, new, *extra], capture_output=True, timeout=90)
+    if p.returncode not in (0,1,2) or not p.stdout:
+        raise RuntimeError(p.stderr.decode("utf8", "replace")[:500])
+    row = json.loads(p.stdout)
+    if row["exit_code"] != p.returncode or row["complete"] != (p.returncode != 2):
+        raise ValueError(row)
+    if "version" in row and row["version"] != version():
+        raise RuntimeError("wrong public library version")
+    return row
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def self_test(cli, root):
+    original = (APP/"demo.ics").read_text("utf8")
+    cases = {
+        "overlap": (original, 1),
+        "adjacent": (original.replace("T233000Z", "T224500Z"), 0),
+        "zone": (original.replace(";TZID=America/Vancouver", ""), 2),
+        "room": (original.replace("LOCATION:Lab", "LOCATION:Unknown", 1), 2),
+        "unsupported": (original.replace("UID:fixed", "UID:fixed\nRDATE:20261110T233000Z"), 2),
+        "duplicate": (original.replace("UID:fixed", "UID:meeting"), 2),
+        "partial": (original.replace("END:VCALENDAR", "BEGIN:VEVENT\nUID:incomplete\nEND:VEVENT\nEND:VCALENDAR"), 2),
+    }
+    results = {}
+    path = root/"probe.ics"
+    for key, (ics, code) in cases.items():
+        path.write_bytes(ics.replace("\n", "\r\n").encode())
+        r = invoke(cli, path)
+        if r["exit_code"] != code or not r.get("audit") or (code == 2 and not r["issues"]):
+            raise ValueError((key, str(r)[:800]))
+        if key in ("overlap", "partial"):
+            pair, = r["report"]["new_conflicts"]
+            if pair["new_overlap"]["duration_seconds"] != 900:
+                raise ValueError(pair)
+        results[key] = r
+    proof = {"version": version(), "cases": {k:v["exit_code"] for k,v in results.items()},
+             "result_sha256": digest(results)}
+    return proof
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate", action="store_true", help="use local library sources before publication")
+    parser.add_argument("--moon")
+    parser.add_argument("--build", type=Path, help="output file for node")
+    parser.add_argument("--export", type=Path, help="create a new standalone MoonBit project")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if not (args.export or args.build or args.self_test):
+        parser.error("select --export, --build or --self-test")
+    if args.export:
+        export(args.export)
+    if args.build or args.self_test:
+        with tempfile.TemporaryDirectory(prefix="tz-calendar-") as tmp:
+            root = Path(tmp)
+            cli = compile_app(root, args.candidate, moon_path(args.moon))
+            if args.build:
+                with args.build.open("xb") as dest:
+                    dest.write(cli.read_bytes())
+            if args.self_test:
+                print(json.dumps(self_test(cli, root), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

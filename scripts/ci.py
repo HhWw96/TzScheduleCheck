@@ -80,6 +80,9 @@ def main():
         run("node", "scripts/report.mjs", "--demo", timeline, reports)
         proof["timeline_sha256"] = hashlib.sha256(timeline.read_bytes()).hexdigest()
     proof["portability"] = check_portability()
+    proof["calendar"] = json.loads(subprocess.check_output(
+        [sys.executable, "scripts/calendar_app.py", "--candidate", "--self-test"],
+        cwd=ROOT, env=env, timeout=210))
     print("Host timezone checks:", proof["portability"]["runs"], proof["portability"]["result_sha256"])
     print(json.dumps({k: v for k, v in proof.items() if k != "portability"}, indent=2))
     (ROOT / "dist/ci-result.json").write_text(
