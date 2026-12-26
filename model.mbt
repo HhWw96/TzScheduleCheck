@@ -1,5 +1,5 @@
 ///|
-pub let version : String = "0.0.17"
+pub let version : String = "0.0.18"
 
 ///|
 pub let max_workload_bytes : Int32 = 4 * 1024 * 1024

@@ -33,7 +33,7 @@ fn time(raw : String) -> String raise {
 }
 
 ///|
-fn zone_of(line : @text.ContentLine) -> String? raise {
+fn zone_of(line : @text.ContentLine, fosdem : Bool) -> String? raise {
   if line.params.filter(p => p.name == "TZID").length() > 1 {
     fail("multiple time zones")
   }
@@ -44,6 +44,12 @@ fn zone_of(line : @text.ContentLine) -> String? raise {
     }
   }
   let zone = line.param("TZID")
+  if fosdem {
+    guard zone is None && !line.value.has_suffix("Z") else {
+      fail("unexpected FOSDEM time")
+    }
+    return Some("Europe/Brussels")
+  }
   if line.value.has_suffix("Z") {
     if zone is Some(_) {
       fail("UTC with TZID")
@@ -59,13 +65,22 @@ fn interval(
   event : @model.Component,
   id : String,
   rooms : Map[String, Json],
+  fosdem : Bool,
 ) -> Json raise {
   let location = @text.unescape_value(property(event, "LOCATION").value)
   guard rooms.get(location) is Some(String(room)) && !room.trim().is_empty() else {
     fail("unmapped LOCATION")
   }
   let start = property(event, "DTSTART")
-  let zone = zone_of(start)
+  if fosdem &&
+    (
+      property(event, "TZID").value != "Europe-Brussels" ||
+      !id.has_suffix("@fosdem-2026@fosdem.org") ||
+      property(event, "STATUS").value != "CONFIRMED"
+    ) {
+    fail("wrong FOSDEM fields")
+  }
+  let zone = zone_of(start, fosdem)
   let out : Map[String, Json] = Map([])
   out.set("event_id", Json::string(id))
   out.set("resource_id", Json::string(room))
@@ -82,7 +97,9 @@ fn interval(
       fail("both DTEND and DURATION")
     }
     let finish = property(event, "DTEND")
-    guard zone_of(finish) == zone else { fail("mismatched start/end zones") }
+    guard zone_of(finish, fosdem) == zone else {
+      fail("mismatched start/end zones")
+    }
     let end = time(finish.value)
     if zone is Some(_) {
       out.set("end", Json::string(end))
@@ -110,6 +127,7 @@ fn interval(
 fn collect(
   calendar : @model.Component,
   rooms : Map[String, Json],
+  fosdem : Bool,
 ) -> Imported raise {
   guard property(calendar, "VERSION").value == "2.0" else {
     fail("expected version 2.0")
@@ -117,6 +135,9 @@ fn collect(
   if calendar.property("METHOD") is Some(method_line) &&
     method_line.value != "PUBLISH" {
     fail("use a complete calendar export")
+  }
+  if fosdem && property(calendar, "X-WR-TIMEZONE").value != "Europe/Brussels" {
+    fail("unknown FOSDEM zone")
   }
   let result : Imported = { rows: [], log: [], issues: [], }
   let seen : Map[String, Bool] = Map([])
@@ -153,7 +174,7 @@ fn collect(
         property(event, "TRANSP").value != "OPAQUE" {
         fail("not a confirmed occupancy")
       }
-      let row = interval(event, uid, rooms)
+      let row = interval(event, uid, rooms, fosdem)
       result.rows.push(row)
       info.set("state", "included")
     } catch {

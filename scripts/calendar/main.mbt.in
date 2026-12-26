@@ -42,7 +42,8 @@ fn snapshot(dir : String, ids : Array[String]) -> @check.Snapshot raise {
 
 ///|
 fn run() -> (Json, Int32) raise {
-  guard argument(3) != "" && argument(4) == "" else {
+  let fosdem = argument(4) == "--fosdem-2026"
+  guard argument(3) != "" && (argument(4) == "" || fosdem) && argument(5) == "" else {
     fail("usage: node calendar.js INPUT.ics ROOMS.json OLD_DIR NEW_DIR")
   }
   let raw = read(argument(0), 16 * 1024 * 1024)
@@ -54,7 +55,7 @@ fn run() -> (Json, Int32) raise {
   guard doc.length() == 1 && doc[0].kind == "VCALENDAR" else {
     fail("expected one VCALENDAR")
   }
-  let input = collect(doc[0], rooms)
+  let input = collect(doc[0], rooms, fosdem)
   let normalized : Json = {
     "schema_version": 1,
     "events": Json::array(input.rows),
@@ -74,6 +75,13 @@ fn run() -> (Json, Int32) raise {
   }
   let answer : Json = {
     "version": @json.to_json(@check.version),
+    "scope": Json::string(
+      if fosdem {
+        "schedule_only"
+      } else {
+        "mapped_resources"
+      },
+    ),
     "calendar_sha256": @json.to_json(@check.content_sha256(raw)),
     "mapping_sha256": @json.to_json(@check.content_sha256(mapping)),
     "normalized_sha256": @json.to_json(@check.content_sha256(data)),

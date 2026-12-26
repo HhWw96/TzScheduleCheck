@@ -8,11 +8,13 @@ TzScheduleCheck 是一个离线的时区升级预检工具。它用两套固定 
 
 **[用自己的日历预检](scripts/calendar/README.md)** · 可选的独立 MoonBit 应用读入 iCalendar 和地点映射，逐条标记去向。构建应用需要 Python、MoonBit 和 Node，运行已编译的应用只需 Node。
 
-## 获取 v0.0.17
+**[公开大会逐条对照](scripts/calendar/README.md#fosdem-2026)** · 用 `python scripts/fosdem.py --live` 复验官方 iCalendar 对 XML 的 1,079 条记录。去掉 `--live` 可用随包数据。
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.17) 下载 `TzScheduleCheck-0.0.17.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+## 获取 v0.0.18
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.17`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.17)
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.18) 下载 `TzScheduleCheck-0.0.18.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.18`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.18)
 
 ## 在 MoonBit 中构造预约
 

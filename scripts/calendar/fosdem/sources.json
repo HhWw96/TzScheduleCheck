@@ -1,0 +1,18 @@
+{
+  "ical": {
+    "url": "https://archive.fosdem.org/2026/schedule/ical",
+    "sha256": "5893cd8aa79198af42f1802a7dc040f164aa29f14b12204e190cac79fedb3fcc",
+    "retrieved": "2026-12-26T04:20:40+00:00"
+  },
+  "xml": {
+    "url": "https://archive.fosdem.org/2026/schedule/xml",
+    "sha256": "99b58bd01eb24537c74e8b07e2d47417119bf0ec46443b02d263b1cbfe4c0a4f",
+    "retrieved": "2026-12-26T04:20:43+00:00"
+  },
+  "rooms": {
+    "url": "https://archive.fosdem.org/2026/schedule/rooms/",
+    "sha256": "933a26e5fbf497c8efac28fa4f3fdc4cdf0017f2e66f4eabf4bb0fa95fda35fd",
+    "retrieved": "2026-12-26T04:20:38+00:00"
+  },
+  "normalized_sha256": "bc5da4253ea3c8c8f5b0e3ae255671548c950ad58af691c6cd200e2c8c29e6d2"
+}

@@ -105,6 +105,8 @@ def self_test(cli, root):
         results[key] = r
     proof = {"version": version(), "cases": {k:v["exit_code"] for k,v in results.items()},
              "result_sha256": digest(results)}
+    import fosdem
+    proof["fosdem"] = fosdem.verify(cli,root)
     return proof
 
 
