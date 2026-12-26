@@ -1,6 +1,6 @@
 {
-  "verified_date": "2026-12-24",
-  "channel": "official latest (Windows x86_64)",
+  "verified_date": "2026-12-26",
+  "channel": "official latest (Windows and Linux x86_64)",
   "moon": "0.1.20261218 (6ec65ea)",
   "moonc": "1.0.0-rc3+59b6157b9",
   "moonc_sha256": "366b46902d77f39f61499696b7de731882b6532b3f4f436208d5c8a6a320882d",
@@ -9,5 +9,51 @@
   "latest_archive_checksum_url": "https://cli.moonbitlang.com/binaries/latest/moonbit-windows-x86_64.zip.sha256",
   "archive_sha256": "185e2d51d0e8f64fbd08b78927f5f3ef10c88b7207adcb3771ecd3222edae1b2",
   "core_url": "https://cli.moonbitlang.com/cores/core-latest.zip",
-  "core_sha256": "c296c4cc51ad9f683c655687c7675af5aee628d781f499fe08b64330d9dc01ff"
+  "core_sha256": "c296c4cc51ad9f683c655687c7675af5aee628d781f499fe08b64330d9dc01ff",
+  "linux": {
+    "binary_url": "https://cli.moonbitlang.com/binaries/latest/moonbit-linux-x86_64.tar.gz",
+    "archive_sha256": "578dae6dfa7abb5d2a3e7c5072457daeacfeb0ae025623a987a576d43cc10e74",
+    "moonc_sha256": "a3da6291c0485b5cfca9fb531e7d1a40beb3c046f633b991e462c25072fd1201"
+  },
+  "dependencies": [
+    {
+      "name": "caijiewei295/tzif-engine",
+      "version": "0.1.0",
+      "readme": "README.md",
+      "license": "Apache-2.0",
+      "keywords": [
+        "timezone",
+        "tzif",
+        "iana",
+        "dst",
+        "time",
+        "wasm"
+      ],
+      "description": "Pure MoonBit IANA TZif v2/v3 parser and timezone conversion engine. UTC ↔ local time with full DST handling, POSIX TZ fallback, and no libc timezone API dependency.",
+      "deps": {
+        "moonbitlang/x": "0.4.46"
+      },
+      "checksum": "6758791d1cb4fedbd118c1e41a17d98a25c37813a2398367ac8ce8dc2702b921",
+      "created_at": "2026-08-22T19:20:29.813163+00:00"
+    },
+    {
+      "name": "moonbitlang/x",
+      "readme": "README.md",
+      "yanked": false,
+      "license": "Apache-2.0",
+      "version": "0.4.46",
+      "checksum": "99821f946cc70de28beeac3c4e7ddaef0bf6494cbf78f32195c6a555596cc064",
+      "keywords": [
+        "experimental",
+        "moonbitlang",
+        "json",
+        "time",
+        "crypto"
+      ],
+      "created_at": "2026-06-24T06:01:49.291953+00:00",
+      "repository": "https://github.com/moonbitlang/x",
+      "description": "experimental packages for moonbitlang/core",
+      "yanked_reason": null
+    }
+  ]
 }
