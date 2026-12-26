@@ -43,6 +43,18 @@ if(!input || !output || (reportDir && input!=='--demo') || rest.length || (outpu
   throw new Error('Usage: node scripts/report.mjs --demo|result.json report.html')
 const reports=input==='--demo' ? demo.map(([name,title,source])=>load(resolve(reportDir || fromHere('../verification'),name+'.json'),title,source))
   : [load(input,'导入结果','本地 JSON · 用户提供')]
+if(input==='--demo'){
+  const publicReport=reports.find(r=>r.source.startsWith('PyCon'))
+  const evidence=JSON.parse(readFileSync(fromHere('public-evidence.json'),'utf8'))
+  if(publicReport.summary.baseline_checks_matched!==evidence.pycon.old_intervals_matched ||
+     publicReport.summary.events!==evidence.pycon.included ||
+     evidence.ubc.included!==2 || evidence.ubc.source_old_utc_count!==0 ||
+     evidence.ubc.new_conflicts!==0 || evidence.ubc.changed!==1 ||
+     JSON.stringify(evidence.ubc.start_shifts_seconds)!=='[0,-3600]' ||
+     JSON.stringify(evidence.ubc.utc_date_changed)!=='[false,true]')
+    throw new Error('Public observation receipt differs from the reviewed findings')
+  publicReport.evidence=evidence
+}
 const template=readFileSync(fromHere('timeline.html'),'utf8')
 const data=JSON.stringify(reports).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')
 const html=template.replace('/*REPORT_DATA*/null',()=>data)

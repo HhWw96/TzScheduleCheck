@@ -22,6 +22,15 @@ details{margin-top:16px;color:#52687b;overflow-wrap:anywhere}summary{cursor:poin
 .resourceBar input{margin:0;accent-color:#0c7469;width:16px;height:16px}
 .resourceBar label:has(:disabled){color:#687887;cursor:default}
 .rowBadge{color:#0a695e;font-weight:600;margin-right:6px}
+.evidence{margin-top:16px;padding:16px 22px 18px;background:#e6f4f1;border:1px solid #c7e4df;border-radius:10px}
+.evidence h2{color:#0f5653;font-size:16px}.evidence p{font-size:13px;line-height:1.65}
+.evidenceGrid{margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.evidenceGrid>div{padding:14px 16px;border-radius:7px;background:white}
+.evidenceGrid b{display:block;font-size:15px;color:#085f57;margin-bottom:5px}
+.evidence small{display:block;font-size:12px;margin-top:8px}
+#resourceCounts{display:flex;align-items:center;flex-wrap:wrap;gap:3px 16px}
+#resourceCounts span{white-space:nowrap}
+@media(max-width:750px){.evidence{padding:14px}.evidenceGrid{grid-template-columns:1fr}.evidenceGrid>div{padding:12px}#resourceCounts{display:grid;grid-template-columns:auto auto;width:100%}.resourceBar label{margin-top:3px}}
 </style>
 <header><div><svg viewBox="0 0 32 32" fill="none" stroke="#69e3cc" stroke-width="2.4"><circle cx="16" cy="16" r="13"/><path d="M16 7v10l7 3M2 8l5-5m18 0 5 5"/></svg><b>TzScheduleCheck</b><small id="version"></small></div></header>
 <main>
@@ -29,6 +38,14 @@ details{margin-top:16px;color:#52687b;overflow-wrap:anywhere}summary{cursor:poin
 <section class="row signal" aria-live="polite">
 <div><div class="tag" id="provenance"></div><h1 id="status"></h1><p id="message"></p></div>
 <div class="num"><div><small>时间变化 · 笔</small><strong id="changed"></strong></div><div><small>新增冲突 · 对</small><strong id="pairs"></strong></div><div><small>待确认 · 笔</small><strong id="unresolved"></strong></div></div>
+</section>
+<section id="evidence" class="evidence" hidden aria-labelledby="evidenceTitle">
+<div class="row"><h2 id="evidenceTitle">两份公开日程能证明什么？</h2><small id="checkedAt"></small></div>
+<div class="evidenceGrid">
+<div><b>PyCon US · 有原始时间可核对</b><p id="realBaseline"></p><small>下方时间轴与顶部统计均为 PyCon 教程。</small></div>
+<div><b>UBC · 按当地时间固定推算</b><p id="ruleChange"></p><small>没有原系统 UTC 记录。汇总仅用于比较时区规则。</small></div>
+</div>
+<p>查看独立模拟中的 15 分钟冲突，请依次选择“原始日程”“加入占用”和“改期复检”。</p>
 </section>
 <section class="panel">
 <div class="tools"><h2>资源占用时间轴</h2><label>资源<select id="room"></select></label></div>
@@ -60,6 +77,13 @@ function select(index){
  $('status').textContent=['未发现新增冲突','发现新增冲突','检查未完成'][report.exit]
  $('message').textContent=s.truncated?'达到扫描上限，仅列已发现的结果。请缩小检查范围后复核。':
  [s.persisting_overlaps?'既有冲突仍需处理。':'检查完整。可继续升级流程。','请协调重叠的预约，改期后再次检查。','请核对时间或补全数据后重新检查。'][report.exit]
+ $('evidence').hidden=!report.evidence
+ if(report.evidence){
+   const {observed_utc,pycon,ubc}=report.evidence
+   $('checkedAt').textContent='核对记录 · '+observed_utc.slice(0,10)+' UTC'
+   $('realBaseline').textContent='从 '+pycon.selection.source_total+' 条记录中选出 '+pycon.included+' 场教程。旧 UTC 区间吻合 '+pycon.old_intervals_matched+' 场，新增冲突 '+pycon.new_conflicts+' 对。'
+   $('ruleChange').textContent=ubc.rules.join(' → ')+'。第一场不变，第二场提前 '+(-ubc.start_shifts_seconds[1]/60)+' 分钟，跨过 UTC 午夜。两场之间新增冲突 '+ubc.new_conflicts+' 对。'
+ }
  $('changed').textContent=s.changed_events
  $('pairs').textContent=(s.truncated?'≥ ':'')+s.introduced_conflicts
  $('unresolved').textContent=s.unresolved_events
@@ -81,7 +105,8 @@ function draw(){
  if(only.disabled)only.checked=false
  const count=affected.filter(e=>e.impact.time_changed).length
  const prefix=partial?'已确认 ≥ ':''
- $('resourceCounts').textContent='本资源 '+all.length+' 笔　受影响 '+prefix+affected.length+' 笔　时间变化 '+count+' 笔　新增冲突 '+prefix+hits.length+' 对'
+ $('resourceCounts').replaceChildren(...['本资源 '+all.length+' 笔','受影响 '+prefix+affected.length+' 笔',
+   '时间变化 '+count+' 笔','新增冲突 '+prefix+hits.length+' 对'].map(t=>el('span','',t)))
  const rows=only.checked?affected:all
  const highlight=new Set(hits.flatMap(p=>p.ids))
  rows.sort((a,b)=>Number(highlight.has(b.id))-Number(highlight.has(a.id))||a.id.localeCompare(b.id))

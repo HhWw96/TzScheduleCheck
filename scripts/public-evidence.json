@@ -3,6 +3,12 @@
   "pycon": {
     "source": "https://us.pycon.org/2025/schedule/conference.json",
     "source_sha256": "469359039797262ab090ad51c03c804a5ceba02258f966b5aea06dfced571349",
+    "selection": {
+      "source_total": 205,
+      "other_programs": 181,
+      "unreleased_tutorials": 0,
+      "cancelled_released_tutorials": 0
+    },
     "included": 24,
     "old_intervals_matched": 24,
     "changed": 0,

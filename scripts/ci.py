@@ -69,12 +69,16 @@ def main():
     run(moon, "test", "--target", "js", "--frozen")
     run(sys.executable, "scripts/build.py", "--moon", moon, "--frozen")
     run(sys.executable, "scripts/test_public_audit.py")
+    run(sys.executable, "scripts/test_packages.py")
     run(sys.executable, "scripts/public_audit.py")
     with TemporaryDirectory(prefix="tz-ci-") as tmp:
         reports = Path(tmp)
         run(sys.executable, "scripts/verify.py", "--report-dir", reports)
         check(moon, candidate=True, reports=reports)
         proof = verify_reports(reports)
+        timeline = reports / "review.html"
+        run("node", "scripts/report.mjs", "--demo", timeline, reports)
+        proof["timeline_sha256"] = hashlib.sha256(timeline.read_bytes()).hexdigest()
     proof["portability"] = check_portability()
     print("Host timezone checks:", proof["portability"]["runs"], proof["portability"]["result_sha256"])
     print(json.dumps({k: v for k, v in proof.items() if k != "portability"}, indent=2))

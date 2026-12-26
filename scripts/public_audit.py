@@ -100,14 +100,27 @@ def replay(rows, before, after):
 
 def conference(live):
     rows = json.loads((EXAMPLES / "pycon-us-2025-tutorials.json").read_bytes())["events"]
+    # The source is checksum-pinned. Only an online run can recount exclusions.
+    selection = {"source_total": 205, "other_programs": 181,
+                 "unreleased_tutorials": 0, "cancelled_released_tutorials": 0}
     if live:
         data = download(PYCON)
         if import_rows(data) != rows:
             raise ValueError("Re-import differs from the reviewed sample")
+        schedule = json.loads(data)["schedule"]
+        tutorials = [r for r in schedule if (r["section"], r["kind"]) == ("tutorials", "tutorial")]
+        observed = {
+            "source_total": len(schedule), "other_programs": len(schedule) - len(tutorials),
+            "unreleased_tutorials": sum(not r["released"] for r in tutorials),
+            "cancelled_released_tutorials": sum(bool(r["released"] and r.get("cancelled"))
+                                                 for r in tutorials),
+        }
+        if observed != selection or sum(v for k, v in observed.items() if k != "source_total") + len(rows) != len(schedule):
+            raise ValueError("Review the tutorial selection")
     summary = replay(rows, "2024b", "2025a")["summary"]
     if summary["baseline_checks_matched"] != 24 or summary["changed_events"]:
         raise ValueError("PyCon UTC control changed")
-    return {"source": PYCON, "source_sha256": SOURCE_SHA256,
+    return {"source": PYCON, "source_sha256": SOURCE_SHA256, "selection": selection,
             "included": len(rows), "old_intervals_matched": 24,
             "changed": 0, "new_conflicts": 0}
 

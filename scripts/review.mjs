@@ -40,6 +40,15 @@ function review() {
   assert.equal(version,'TzScheduleCheck v'+recorded.tool_version)
   if(!jsonMode) console.log(version, results.files_verified ?
     '· verified manifest files: '+results.files_verified : '· source checkout (no archive manifest)')
+  const evidence=JSON.parse(file('scripts/public-evidence.json'))
+  assert.deepEqual(evidence.ubc.start_shifts_seconds,[0,-3600])
+  assert.deepEqual(evidence.ubc.utc_date_changed,[false,true])
+  assert.equal(evidence.ubc.source_old_utc_count,0)
+  assert.equal(evidence.ubc.new_conflicts,0)
+  assert.equal(evidence.pycon.old_intervals_matched,24)
+  results.public_record={observed_utc:evidence.observed_utc,
+    matched_utc:evidence.pycon.old_intervals_matched,modeled_changes:evidence.ubc.changed}
+  if(!jsonMode) console.log('Recorded evidence (offline): 24 observed UTC matches, 1 modeled shift, 0 new pairs')
   const cases=[
     ['vancouver-control','2026a','2026b',0,0],
     ['vancouver-conflict','2026a','2026b',1,1],
@@ -66,7 +75,15 @@ function review() {
     if(name.startsWith('pycon'))assert.equal(result.summary.baseline_checks_matched,24)
     if(name.startsWith('vancouver'))assert.equal(result.summary.changed_events,2)
     if(name==='dst')assert.equal(result.summary.unresolved_events,2)
-    results.checks.push({name,exit,complete:result.complete,conflicts,changed:result.summary.changed_events})
+    const affected=result.affected_events.length
+    if(name==='vancouver-conflict'){
+      assert.equal(affected,3)
+      assert.deepEqual(result.new_conflicts[0].event_ids,['local-a','simulated-utc'])
+    }
+    if(name==='vancouver-fixed')assert.equal(affected,2)
+    if(name.startsWith('pycon'))assert.equal(affected,0)
+    if(name==='dst')assert.equal(affected,2)
+    results.checks.push({name,exit,complete:result.complete,conflicts,affected,changed:result.summary.changed_events})
     if(!jsonMode) console.log('OK',name,'exit',exit,'new pairs',conflicts)
   }
   const generated=run(['scripts/report.mjs','--demo','-'],0,true)
