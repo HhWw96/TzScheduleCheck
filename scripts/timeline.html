@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>TzScheduleCheck · 时区升级预检</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#142a40;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
@@ -259,6 +260,6 @@ if(reports.length>1){
 }else menu('nav','本地报告',[0])
 $('room').onchange=()=>{page=0;$('affectedOnly').checked=false;draw()}
 $('affectedOnly').onchange=()=>{page=0;draw()}
-select(reports.length>1?7:0)
+select(reports.length>1?(location.hash==='#public'?3:7):0)
 </script>
 </html>

@@ -62,6 +62,9 @@ def audit(runtime, source, moon):
     if int(version.split(".")[-1]) >= 20:
         generated.add("dist/calendar.js")
         require(receipt["calendar_sha256"] == digest(run["dist/calendar.js"]), "Calendar digest mismatch")
+    if int(version.split(".")[-1]) >= 23:
+        generated.add("dist/index.html")
+        require(receipt["site_sha256"] == digest(run["dist/index.html"]), "Browser demo digest mismatch")
     require(run.keys() - common == generated,
             "Unmatched runtime file")
     require({"LICENSE", "THIRD_PARTY.md", "README.md", "verification/acceptance.json"} <= common,

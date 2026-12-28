@@ -12,8 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-SHARED = ("README.md", "REVIEW.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json")
-RUNTIME = ("dist/calendar.js", "scripts/w3c.py", "scripts/weekly_cases.py", "scripts/fosdem.py", "scripts/calendar_app.py", "scripts/check_packages.py", "scripts/portability.py", "scripts/public_audit.py", "scripts/public-evidence.json", "scripts/review.mjs", "scripts/report.mjs", "scripts/timeline.html", "dist/review.html", "scripts/build.py", "scripts/consumer.mbt.in", "scripts/consumer_check.py", "dist/tzschedule.js", "scripts/prepare_snapshot.py", "scripts/import_pycon.py", "scripts/verify.py")
+SHARED = ("README.md", "USAGE.md", "REVIEW.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json")
+RUNTIME = ("dist/index.html", "dist/calendar.js", "scripts/w3c.py", "scripts/weekly_cases.py", "scripts/fosdem.py", "scripts/calendar_app.py", "scripts/check_packages.py", "scripts/portability.py", "scripts/public_audit.py", "scripts/public-evidence.json", "scripts/review.mjs", "scripts/report.mjs", "scripts/timeline.html", "dist/review.html", "scripts/build.py", "scripts/consumer.mbt.in", "scripts/consumer_check.py", "dist/tzschedule.js", "scripts/prepare_snapshot.py", "scripts/import_pycon.py", "scripts/verify.py")
 
 
 def sha(data: bytes) -> str:
@@ -66,6 +66,7 @@ def write_zip(path: Path, data: dict[str, bytes]) -> dict:
 
 
 def package(report_dir: Path, node: str = "node") -> dict:
+    subprocess.run([node, "scripts/site.mjs"], cwd=ROOT, check=True)
     subprocess.run([node, "scripts/report.mjs", "--demo", "dist/review.html", str(report_dir.resolve())], cwd=ROOT, check=True)
     version = version_from_project()
     shared = {name: (ROOT / name).read_bytes() for name in SHARED}
@@ -104,6 +105,7 @@ def package(report_dir: Path, node: str = "node") -> dict:
         "tool_version": version,
         "cli_sha256": evidence["cli_sha256"],
         "calendar_sha256": sha(runtime["dist/calendar.js"]),
+        "site_sha256": sha(runtime["dist/index.html"]),
         "checks_passed": evidence["checks_passed"],
         "runtime": write_zip(DIST / f"TzScheduleCheck-{version}.zip", {**shared, **runtime, **reports}),
         "source": write_zip(DIST / f"TzScheduleCheck-{version}-source.zip", {**shared, **source, **reports}),

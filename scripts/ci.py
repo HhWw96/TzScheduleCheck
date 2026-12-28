@@ -95,6 +95,9 @@ def main():
         timeline = reports / "review.html"
         run("node", "scripts/report.mjs", "--demo", timeline, reports)
         proof["timeline_sha256"] = hashlib.sha256(timeline.read_bytes()).hexdigest()
+    proof["browser"] = json.loads(subprocess.check_output(
+        ["node", "scripts/site.mjs"], cwd=ROOT, env=env, timeout=90))
+    proof["site_sha256"] = hashlib.sha256((ROOT / "dist/index.html").read_bytes()).hexdigest()
     proof["portability"] = check_portability()
     with TemporaryDirectory(prefix="calendar-ci-") as app_dir:
         app = Path(app_dir)/"calendar.js"

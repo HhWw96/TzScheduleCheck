@@ -1,4 +1,4 @@
-// Build both production entry points with the local MoonBit toolchain.
+// Build the CLI and browser entry points with the local MoonBit toolchain.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -21,7 +21,7 @@ function run(tool, args) {
 delete process.env.MOON_WORK
 mkdirSync(new URL('../dist/', import.meta.url), { recursive: true })
 const artifacts = {}
-for (const name of ['tzschedule', 'calendar']) {
+for (const name of ['tzschedule', 'calendar', 'browser']) {
   const pkg = 'cmd/' + name
   const args = ['build', pkg, '--target', 'js', '--release', '--deny-warn', '--output-json']
   if (flags.includes('--frozen')) args.push('--frozen')
@@ -36,5 +36,6 @@ for (const name of ['tzschedule', 'calendar']) {
 // A source build is platform-specific. Released runtime files have their own manifest.
 writeFileSync(new URL('../dist/build.json', import.meta.url), JSON.stringify(artifacts) + '\n')
 if (!flags.includes('--binaries')) {
+  process.stdout.write(run(process.execPath, ['scripts/site.mjs']))
   process.stdout.write(run(process.execPath, ['scripts/report.mjs', '--demo', 'dist/review.html']))
 }

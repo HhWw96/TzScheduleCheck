@@ -1,0 +1,10 @@
+import {
+  "HhWw96/tzschedulecheck/calendar" @icalcheck,
+}
+
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+} for "wbtest"
+
+pkgtype(kind: "executable")

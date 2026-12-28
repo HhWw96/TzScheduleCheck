@@ -31,13 +31,13 @@ function review() {
       names.add(name)
     }
     const required=source ? ['moon.mod','scripts/review.mjs'] :
-      ['dist/tzschedule.js','dist/calendar.js','dist/review.html','verification/acceptance.json','scripts/review.mjs','scripts/report.mjs','scripts/timeline.html']
+      ['dist/tzschedule.js','dist/calendar.js','dist/index.html','dist/review.html','verification/acceptance.json','scripts/review.mjs','scripts/report.mjs','scripts/timeline.html']
     for(const key of required)assert(names.has(key),'Missing manifest entry: '+key)
     results.files_verified=names.size
   }
   if(source) {
     const built=JSON.parse(file('dist/build.json'))
-    for(const name of ['tzschedule','calendar']){
+    for(const name of ['tzschedule','calendar','browser']){
       assert.equal(sha(file('dist/'+name+'.js')),built[name],'changed since source build: '+name)
     }
   }else{
