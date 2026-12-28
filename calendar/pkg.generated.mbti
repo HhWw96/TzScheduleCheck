@@ -2,15 +2,42 @@
 package "HhWw96/tzschedulecheck/calendar"
 
 import {
+  "HhWw96/tzschedulecheck",
   "moonbitlang/core/json",
 }
 
 // Values
+pub fn audit_schedule(Bytes, Bytes, Bytes, Bytes, (Bool, String) -> Bytes raise, from_date? : String, until_date? : String, fosdem? : Bool, display_zone? : String) -> CalendarResult raise
+
 pub fn preflight(Bytes, Bytes, Bytes, Bytes, (Bool, String) -> Bytes raise, from_date? : String, until_date? : String, fosdem? : Bool) -> (@json.Json, Int32) raise
 
 // Errors
 
 // Types and methods
+pub struct CalendarResult {
+  complete : Bool
+  exit_code : Int32
+  check : @tzschedulecheck.CheckResult?
+  audit : Array[Occurrence]
+  issues : Array[Occurrence]
+  display_zone : String?
+  display_changes : Array[@tzschedulecheck.DisplayChange]
+  document : @json.Json
+}
+pub fn CalendarResult::affected_events(Self) -> Array[@tzschedulecheck.AffectedEvent]
+pub fn CalendarResult::new_overlaps(Self) -> Array[@tzschedulecheck.Overlap]
+
+pub struct Occurrence {
+  uid : String
+  source_index : Int32
+  state : String
+  event_id : String?
+  recurrence_id : String?
+  exception_index : Int32?
+  effective_start : String?
+  action : String?
+  reason : String?
+}
 
 // Type aliases
 

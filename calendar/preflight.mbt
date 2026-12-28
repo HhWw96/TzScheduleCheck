@@ -20,9 +20,9 @@ fn snapshot(
 /// Normalize a complete iCalendar export and compare two pinned TZif snapshots.
 /// The provider receives (is_candidate, zone_id) only for listed zones.
 /// Date bounds apply to the effective local start and exclude the upper date.
-/// Return the audit document and a status of 0 (clear), 1 (new overlaps) or
+/// Return typed decisions and a status of 0 (clear), 1 (new overlaps) or
 /// 2 (incomplete audit). Malformed files raise before a decision is available.
-pub fn preflight(
+pub fn audit_schedule(
   raw : Bytes,
   mapping : Bytes,
   old_manifest : Bytes,
@@ -31,7 +31,8 @@ pub fn preflight(
   from_date~ : String = "",
   until_date~ : String = "",
   fosdem~ : Bool = false,
-) -> (Json, Int32) raise {
+  display_zone? : String,
+) -> CalendarResult raise {
   guard raw.length() <= 16 * 1024 * 1024 && mapping.length() <= 512 * 1024 else {
     fail("calendar or mapping exceeds size limit")
   }
@@ -63,20 +64,41 @@ pub fn preflight(
   let data = @utf8.encode(normalized.stringify())
   let mut code = 2
   let mut report = Json::null()
+  let mut inner = None
+  let mut changes = []
+  let zones = fn(ids : Array[String]) {
+    if display_zone is Some(id) && !ids.contains(id) {
+      ids.push(id)
+    }
+    ids
+  }
   if !input.rows.is_empty() {
     let workload = @check.parse_workload(data)
-    let before = snapshot(old_manifest, workload.zones(), false, load_zone)
+    let before = snapshot(
+      old_manifest,
+      zones(workload.zones()),
+      false,
+      load_zone,
+    )
     let after = snapshot(
       new_manifest,
-      workload.zones(candidate=true),
+      zones(workload.zones(candidate=true)),
       true,
       load_zone,
     )
     let result = @check.check_bytes(data, before, after)
+    inner = Some(result)
+    if display_zone is Some(id) {
+      changes = result.display_changes(id)
+    }
     report = result.report_json()
     if input.issues.is_empty() {
       code = result.exit_code()
     }
+  }
+  if input.rows.is_empty() && display_zone is Some(id) {
+    ignore(snapshot(old_manifest, [id], false, load_zone))
+    ignore(snapshot(new_manifest, [id], true, load_zone))
   }
   if input.rows.is_empty() && input.issues.is_empty() {
     code = 0
@@ -101,9 +123,47 @@ pub fn preflight(
     "complete": @json.to_json(code != 2),
     "exit_code": @json.to_json(code),
     "included": @json.to_json(input.rows.length()),
-    "audit": Json::array(input.log),
-    "issues": Json::array(input.issues),
+    "audit": Json::array(input.log.map(item => item.document())),
+    "issues": Json::array(input.issues.map(item => item.document())),
     "report": report,
   }
-  (answer, code)
+  {
+    complete: code != 2,
+    exit_code: code,
+    check: inner,
+    audit: input.log,
+    issues: input.issues,
+    display_zone,
+    display_changes: changes,
+    document: answer,
+  }
+}
+
+///|
+/// Normalize a complete iCalendar export and compare two pinned TZif snapshots.
+/// The provider receives (is_candidate, zone_id) only for listed zones.
+/// Date bounds apply to the effective local start and exclude the upper date.
+/// Return the audit document and a status of 0 (clear), 1 (new overlaps) or
+/// 2 (incomplete audit). Malformed files raise before a decision is available.
+pub fn preflight(
+  raw : Bytes,
+  mapping : Bytes,
+  old_manifest : Bytes,
+  new_manifest : Bytes,
+  load_zone : (Bool, String) -> Bytes raise,
+  from_date~ : String = "",
+  until_date~ : String = "",
+  fosdem~ : Bool = false,
+) -> (Json, Int32) raise {
+  let result = audit_schedule(
+    raw,
+    mapping,
+    old_manifest,
+    new_manifest,
+    load_zone,
+    from_date~,
+    until_date~,
+    fosdem~,
+  )
+  (result.document, result.exit_code)
 }

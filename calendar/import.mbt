@@ -3,8 +3,8 @@ priv struct Imported {
   from_date : String
   until_date : String
   rows : Array[Json]
-  log : Array[Json]
-  issues : Array[Json]
+  log : Array[Occurrence]
+  issues : Array[Occurrence]
 }
 
 ///|

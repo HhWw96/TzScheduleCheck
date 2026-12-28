@@ -15,6 +15,10 @@ def compare(jobs, sha):
         demo = j["browser"]
         if (demo["cases"], demo["times"], demo["version"]) != (4, 13, j["version"]):
             raise ValueError("Incomplete browser demo checks")
+        actions = j["alerts"]["cases"]
+        if actions != dict(winter="KEEP", notice="REVIEW_NOTICE", original="RESCHEDULE", moved="REVIEW_NOTICE",
+                           cancelled="REVIEW_NOTICE", unmatched="REVIEW_INPUT", unmapped="REVIEW_INPUT"):
+            raise ValueError("Incorrect independent notification decision")
         d = j["display"]
         if [d[k] for k in ("points", "public", "changed_starts", "date_changes", "end_only")] != [9, 4, 6, 1, 1]:
             raise ValueError("Incorrect display changes")
@@ -24,7 +28,7 @@ def compare(jobs, sha):
         p = j["portability"]
         if p["runs"] != 21 or len(p["scenarios"]) != 7 or len(p["host_offsets_minutes"]) != 3:
             raise ValueError("Incomplete host zone checks")
-    for key in ("version", "checks", "reports", "result_sha256", "timeline_sha256", "portability", "calendar", "coverage", "browser", "display"):
+    for key in ("version", "checks", "reports", "result_sha256", "timeline_sha256", "portability", "calendar", "coverage", "browser", "display", "alerts"):
         if jobs[0][key] != jobs[1][key]:
             raise ValueError(f"Windows and Linux disagree on {key}")
 
@@ -50,6 +54,14 @@ def main():
         print("Negative control: detected missing change of local date")
     else:
         raise AssertionError("Ignored a changed date")
+    changed = copy.deepcopy(jobs)
+    del changed[0]["alerts"]["cases"]["unmatched"]
+    try:
+        compare(changed, sha)
+    except ValueError:
+        print("Negative control: detected missing exception case")
+    else:
+        raise AssertionError("Ignored a missing exception")
     print("Windows and Linux agree", sha, jobs[0]["result_sha256"])
     print("Three host zones", jobs[0]["portability"]["result_sha256"])
 

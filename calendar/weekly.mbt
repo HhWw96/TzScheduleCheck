@@ -60,29 +60,22 @@ fn reject_extra(e : @model.Component) -> Unit raise {
 fn record_event(
   input : Imported,
   row : Json,
-  info : Map[String, Json],
+  info : Occurrence,
   effective : String,
   state : String,
 ) -> Unit {
-  info.set("effective_start", Json::string(effective))
+  let item = { ..info, effective_start: Some(effective), }
   if in_window(input, effective) {
-    info.set("state", Json::string(state))
+    input.log.push({ ..item, state, })
     input.rows.push(row)
   } else {
-    info.set("state", "outside")
-    info.set("action", Json::string(state))
+    input.log.push({ ..item, state: "outside", action: Some(state), })
   }
-  input.log.push(Json::object(info))
 }
 
 ///|
 fn issue(input : Imported, i : Int32, uid : String, message : String) -> Unit {
-  let info : Json = {
-    "uid": Json::string(uid),
-    "source_index": @json.to_json(i),
-    "state": "review",
-    "reason": Json::string(message),
-  }
+  let info = { ..entry(uid, i), state: "review", reason: Some(message), }
   input.log.push(info)
   input.issues.push(info)
 }
@@ -140,18 +133,17 @@ fn expand_weekly(
   }
   for w, original in stamps {
     let id = uid + "#" + original
-    let info : Map[String, Json] = Map([])
-    info.set("uid", Json::string(uid))
-    info.set("source_index", @json.to_json(i))
-    info.set("recurrence_id", Json::string(original))
-    info.set("event_id", Json::string(id))
+    let info = {
+      ..entry(uid, i),
+      event_id: Some(id),
+      recurrence_id: Some(original),
+    }
     if excluded.contains(original) {
-      info.set("state", "excluded")
-      input.log.push(Json::object(info))
+      input.log.push({ ..info, state: "excluded", })
     } else if replacements.get(original) is Some(j) {
       let replacement = calendar.children[j]
       let disposition = property(replacement, "STATUS").value
-      info.set("exception_index", @json.to_json(j))
+      let info = { ..info, exception_index: Some(j), }
       if disposition == "CANCELLED" {
         if replacement.property("DTSTART") is Some(_) {
           let on = property(replacement, "DTSTART")
@@ -159,8 +151,7 @@ fn expand_weekly(
             fail("cancellation has another start")
           }
         }
-        info.set("state", "cancelled")
-        input.log.push(Json::object(info))
+        input.log.push({ ..info, state: "cancelled", })
       } else {
         let moved = property(replacement, "DTSTART")
         guard disposition == "CONFIRMED" && zone_of(moved, false) == zone else {
@@ -256,9 +247,7 @@ fn collect(
           fail("EXDATE requires RRULE")
         }
         let row = interval(event, uid, rooms, fosdem, 0)
-        let info : Map[String, Json] = Map([])
-        info.set("uid", Json::string(uid))
-        info.set("source_index", @json.to_json(i))
+        let info = entry(uid, i)
         record_event(
           result,
           row,

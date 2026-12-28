@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 SHARED = ("README.md", "USAGE.md", "REVIEW.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json")
-RUNTIME = ("scripts/test_display.py", "scripts/display_cases.json", "dist/index.html", "dist/calendar.js", "scripts/w3c.py", "scripts/weekly_cases.py", "scripts/fosdem.py", "scripts/calendar_app.py", "scripts/check_packages.py", "scripts/portability.py", "scripts/public_audit.py", "scripts/public-evidence.json", "scripts/review.mjs", "scripts/report.mjs", "scripts/timeline.html", "dist/review.html", "scripts/build.py", "scripts/consumer.mbt.in", "scripts/consumer_check.py", "dist/tzschedule.js", "scripts/prepare_snapshot.py", "scripts/import_pycon.py", "scripts/verify.py")
+RUNTIME = ("scripts/alerts.py", "scripts/test_display.py", "scripts/display_cases.json", "dist/index.html", "dist/calendar.js", "scripts/w3c.py", "scripts/weekly_cases.py", "scripts/fosdem.py", "scripts/calendar_app.py", "scripts/check_packages.py", "scripts/portability.py", "scripts/public_audit.py", "scripts/public-evidence.json", "scripts/review.mjs", "scripts/report.mjs", "scripts/timeline.html", "dist/review.html", "scripts/build.py", "scripts/consumer.mbt.in", "scripts/consumer_check.py", "dist/tzschedule.js", "scripts/prepare_snapshot.py", "scripts/import_pycon.py", "scripts/verify.py")
 
 
 def sha(data: bytes) -> str:
@@ -81,6 +81,7 @@ def package(report_dir: Path, node: str = "node") -> dict:
     runtime = {name: (ROOT / name).read_bytes() for name in RUNTIME}
     runtime.update(directory_inputs(ROOT / "scripts/calendar"))
     runtime.update(directory_inputs(ROOT / "cmd/calendar"))
+    runtime.update(directory_inputs(ROOT / "cmd/notify"))
     if evidence["tool_version"] != version or evidence["cli_sha256"] != sha(runtime["dist/tzschedule.js"]):
         raise ValueError("verification report does not match the built CLI and version")
     if evidence["fixtures"] != {

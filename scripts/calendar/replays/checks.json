@@ -21,8 +21,8 @@
     "scope": "schedule_only",
     "unmatched": 0
   },
-  "result_sha256": "b5e81f0169ee8ec585bcdfdfc7a98f71d2cc8e0416aab9fb2164b2c3188cf8e7",
-  "version": "0.0.24",
+  "result_sha256": "b69b15ffc207ab4648dad1d1dd690bc724c890257d379134e7eda7bfc088f07b",
+  "version": "0.0.25",
   "w3c": {
     "cancelled": 2,
     "fields_sha256": "9c075477b3c2fe333eba6e4a6dc53cfe29c58024519e52e94f560876db63a795",
@@ -50,7 +50,7 @@
     },
     "duplicate_detected": true,
     "overlap_seconds": 900,
-    "result_sha256": "2618a159eff889851aa88a58e9f859934b470d27309a386046a1f3221b5ae95d",
+    "result_sha256": "903816fd2369e7c127b19cbb39c5b3526b9885388acdb7607e6a3aeef3bac61b",
     "windows": 3
   }
 }

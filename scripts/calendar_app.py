@@ -15,22 +15,31 @@ def version():
     return json.loads((ROOT/"verification/acceptance.json").read_bytes())["tool_version"]
 
 
-def export(app):
+def export(app, notify=False):
     app.mkdir()
-    (app/"moon.mod").write_text(f'''name = "{NAME}"
+    name = "local/tz_notify" if notify else NAME
+    (app/"moon.mod").write_text(f'''name = "{name}"
 version = "0.1.0"
 preferred_target = "js"
 import {{
   "{LIB}@{version()}",
 }}
 ''', encoding="utf8", newline="\n")
-    for name in ("main.mbt", "moon.pkg"):
-        shutil.copyfile(ROOT/"cmd/calendar"/name, app/name)
+    folder = ROOT/"cmd"/("notify" if notify else "calendar")
+    for filename in ["moon.pkg", "main.mbt"] + (["notify_wbtest.mbt"] if notify else []):
+        shutil.copyfile(folder/filename, app/filename)
 
 
-def compile_app(root, candidate, moon):
-    app = root/"calendar"
-    export(app)
+def compile_app(root, candidate, moon, notify=False):
+    sub = "notify" if notify else "calendar"
+    app = root/sub
+    name = "local/tz_notify" if notify else NAME
+    if notify and not candidate:
+        # Start with an empty module. Add exactly the released registry dependency.
+        app.mkdir()
+        (app/"moon.mod").write_text(f'name = "{name}"\nversion = "0.1.0"\npreferred_target = "js"\n', encoding="utf8")
+    else:
+        export(app, notify)
     env = tool_environment(moon)
     def run(*args, cwd=app):
         p = subprocess.run([moon, *args], env=env, cwd=cwd, stdout=subprocess.PIPE, timeout=150)
@@ -44,12 +53,24 @@ def compile_app(root, candidate, moon):
             for src in ROOT.glob(pattern):
                 shutil.copyfile(src, lib/src.name)
         shutil.copytree(ROOT/"calendar", lib/"calendar")
-        run("work", "init", "candidate", "calendar", cwd=root)
+        run("work", "init", "candidate", sub, cwd=root)
+    elif notify:
+        dependency = LIB + "@" + version()
+        run("add", "--no-update", dependency)
+        manifest = (app/"moon.mod").read_text("utf8")
+        if dependency not in manifest or "path =" in manifest or (root/"moon.work").exists():
+            raise ValueError("expected exact public package")
+        folder = ROOT/"cmd/notify"
+        for filename in ("moon.pkg", "main.mbt", "notify_wbtest.mbt"):
+            shutil.copyfile(folder/filename, app/filename)
+    if notify:
+        run("check", ".", "--target", "js", "--deny-warn")
+        run("test", ".", "--target", "js")
     raw = run("build", ".", "--target", "js", "--release", "--deny-warn", "--output-json")
     items = [json.loads(s) for s in raw.splitlines() if s.startswith(b"{")]
-    artifact, = [Path(o["path"]) for o in items if o.get("$message_type") == "artifact" and o.get("package") == NAME]
+    artifact, = [Path(o["path"]) for o in items if o.get("$message_type") == "artifact" and o.get("package") == name]
     if artifact.suffix != ".js" or not artifact.is_file():
-        raise ValueError("calendar.js missing")
+        raise ValueError(sub + ".js missing")
     return artifact
 
 

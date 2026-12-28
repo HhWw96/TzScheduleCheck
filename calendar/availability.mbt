@@ -20,16 +20,16 @@ fn available_zones(
     }
   }
   if !missing.is_empty() {
-    for item in input.log {
-      guard item is Object(info) else { fail("missing audit record") }
-      let key = match info.get("event_id") {
-        Some(id) => Some(id)
-        None => info.get("uid")
-      }
-      if key is Some(String(id)) && missing.get(id) is Some(zone) {
-        info.set("state", "review")
-        info.set("reason", Json::string("unavailable time zone: " + zone))
-        input.issues.push(item)
+    for i, item in input.log {
+      let id = item.event_id.unwrap_or(item.uid)
+      if missing.get(id) is Some(zone) {
+        let issue = {
+          ..item,
+          state: "review",
+          reason: Some("unavailable time zone: " + zone),
+        }
+        input.log[i] = issue
+        input.issues.push(issue)
       }
     }
     if input.issues.is_empty() {
