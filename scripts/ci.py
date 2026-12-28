@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 
@@ -66,7 +67,19 @@ def main():
 
     run(moon, "fmt", "--check")
     run(moon, "check", "--target", "js", "--deny-warn")
-    run(moon, "test", "--target", "js", "--frozen")
+    run(moon, "test", "--target", "js", "--release", "--frozen")
+    run(moon, "coverage", "clean")
+    run(moon, "test", "--target", "js", "--enable-coverage", "--frozen")
+    summary = subprocess.check_output(
+        [moon, "coverage", "report", "-f", "summary"], cwd=ROOT, env=env, text=True
+    )
+    print(summary)
+    match = re.search(r"^Total:\s*(\d+)/(\d+)\s*$", summary, re.M)
+    if not match:
+        raise ValueError("MoonBit coverage totals missing")
+    hit, total = map(int, match.groups())
+    if not (0 < hit <= total and hit * 100 >= total * 90):
+        raise ValueError(f"MoonBit coverage below 90%: {hit}/{total}")
     env["TZ_MOON"] = str(moon)
     run("node", "scripts/build.mjs", "--frozen")
     run("node", "scripts/review.mjs")
@@ -78,6 +91,7 @@ def main():
         run(sys.executable, "scripts/verify.py", "--report-dir", reports)
         check(moon, candidate=True, reports=reports)
         proof = verify_reports(reports)
+        proof["coverage"] = {"covered": hit, "total": total}
         timeline = reports / "review.html"
         run("node", "scripts/report.mjs", "--demo", timeline, reports)
         proof["timeline_sha256"] = hashlib.sha256(timeline.read_bytes()).hexdigest()

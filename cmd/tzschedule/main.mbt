@@ -160,7 +160,14 @@ fn run_check(options : CheckOptions) -> @check.CheckResult raise CliError {
 }
 
 ///|
-fn report_error(json : Bool, code : String, detail : String) -> Unit {
+priv struct Reply {
+  out : String
+  err : String
+  status : Int32
+}
+
+///|
+fn report_error(json : Bool, code : String, detail : String) -> Reply {
   if json {
     let report : Json = {
       "schema_version": @json.to_json(1),
@@ -172,43 +179,49 @@ fn report_error(json : Bool, code : String, detail : String) -> Unit {
       ]),
       "new_conflicts": Json::array([]),
     }
-    println(report.stringify())
+    { out: report.stringify(), err: "", status: 2, }
   } else {
-    write_stderr("INCOMPLETE: \{code} — \{detail}")
+    { out: "", err: "INCOMPLETE: \{code} — \{detail}", status: 2, }
   }
-  set_exit_status(2)
+}
+
+///|
+/// Return the complete CLI outcome before performing any console writes.
+/// This makes the adapter testable without changing the test process status.
+fn dispatch(args : ArrayView[String]) -> Reply {
+  if args.is_empty() ||
+    (args.length() == 1 && (args[0] == "--help" || args[0] == "-h")) {
+    return { out: usage(), err: "", status: 0, }
+  }
+  if args.length() == 1 && args[0] == "--version" {
+    return { out: "TzScheduleCheck v\{@check.version}", err: "", status: 0, }
+  }
+  let config = options(args) catch {
+    ErrorWithCode(code, detail) => {
+      let reply = report_error(false, code, detail)
+      return { ..reply, err: reply.err + "\n" + usage(), }
+    }
+  }
+  let result = run_check(config) catch {
+    ErrorWithCode(code, detail) =>
+      return report_error(config.json, code, detail)
+  }
+  let out = if config.json {
+    result.report_json().stringify()
+  } else {
+    result.report_text().trim_end().to_owned()
+  }
+  { out, err: "", status: result.exit_code(), }
 }
 
 ///|
 fn main {
-  let argv = @env.args()
-  let args = argv[2:]
-  if args.is_empty() ||
-    (args.length() == 1 && (args[0] == "--help" || args[0] == "-h")) {
-    println(usage())
-    return
+  let reply = dispatch(@env.args()[2:])
+  if !reply.out.is_empty() {
+    println(reply.out)
   }
-  if args.length() == 1 && args[0] == "--version" {
-    println("TzScheduleCheck v\{@check.version}")
-    return
+  if !reply.err.is_empty() {
+    write_stderr(reply.err)
   }
-  let options = options(args) catch {
-    ErrorWithCode(code, detail) => {
-      report_error(false, code, detail)
-      write_stderr(usage())
-      return
-    }
-  }
-  let result = run_check(options) catch {
-    ErrorWithCode(code, detail) => {
-      report_error(options.json, code, detail)
-      return
-    }
-  }
-  if options.json {
-    println(result.report_json().stringify())
-  } else {
-    println(result.report_text().trim_end().to_owned())
-  }
-  set_exit_status(result.exit_code())
+  set_exit_status(reply.status)
 }

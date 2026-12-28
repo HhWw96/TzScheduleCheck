@@ -1,8 +1,4 @@
 ///|
-extern "js" fn argument(i : Int32) -> String =
-  #| i => process.argv[2+i] ?? ""
-
-///|
 extern "js" fn file(path : String, limit : Int32) -> Bytes =
   #| (path, limit) => {
   #|   const fs=process.getBuiltinModule('fs')
@@ -27,24 +23,25 @@ fn read(path : String, limit : Int32) -> Bytes raise {
 }
 
 ///|
-fn run() -> (Json, Int32) raise {
-  let fosdem = argument(4) == "--fosdem-2026"
-  guard argument(3) != "" && argument(6) == "" else {
+fn run(args : ArrayView[String]) -> (Json, Int32) raise {
+  let fosdem = args.length() == 5 && args[4] == "--fosdem-2026"
+  let window = args.length() == 6 && !args[4].is_empty() && !args[5].is_empty()
+  guard (args.length() == 4 || window || fosdem) && !args[3].is_empty() else {
     fail(
       "usage: node calendar.js INPUT.ics ROOMS.json OLD_DIR NEW_DIR [FROM TO | --fosdem-2026]",
     )
   }
   @icalcheck.preflight(
-    read(argument(0), 16 * 1024 * 1024),
-    read(argument(1), 512 * 1024),
-    read(argument(2) + "/manifest.json", @check.max_manifest_bytes),
-    read(argument(3) + "/manifest.json", @check.max_manifest_bytes),
+    read(args[0], 16 * 1024 * 1024),
+    read(args[1], 512 * 1024),
+    read(args[2] + "/manifest.json", @check.max_manifest_bytes),
+    read(args[3] + "/manifest.json", @check.max_manifest_bytes),
     (candidate, zone) => {
-      let dir = if candidate { argument(3) } else { argument(2) }
+      let dir = if candidate { args[3] } else { args[2] }
       read(dir + "/zones/" + zone, @check.max_zone_bytes)
     },
-    from_date=if fosdem { "" } else { argument(4) },
-    until_date=argument(5),
+    from_date=if window { args[4] } else { "" },
+    until_date=if window { args[5] } else { "" },
     fosdem~,
   )
 }
@@ -52,7 +49,7 @@ fn run() -> (Json, Int32) raise {
 ///|
 fn main {
   try {
-    let (result, code) = run()
+    let (result, code) = run(@env.args()[2:])
     println(result.stringify())
     status(code)
   } catch {

@@ -49,6 +49,7 @@ test "a partial pair list must retain both endpoints and still block approval" {
   let impact = r.impact()
   assert_true(impact.truncated)
   assert_false(impact.complete)
+  assert_true(r.report_text().contains("findings and counts are partial"))
   assert_eq(impact.introduced_conflicts, 1000)
   assert_eq(impact.changed_events, 50)
   assert_eq(impact.unresolved_events, 0)

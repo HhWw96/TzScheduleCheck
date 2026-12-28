@@ -18,11 +18,11 @@ node dist/calendar.js scripts/calendar/weekly/original.ics scripts/calendar/room
 
 **[核对周期预约](scripts/calendar/README.md#每周预约与例外)** · 四周 W3C 日程的两次取消可以追溯到公示。另有独占房间模拟示例，支持单次改期、复检和异常定位。
 
-## 获取 v0.0.21
+## 获取 v0.0.22
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.21) 下载 `TzScheduleCheck-0.0.21.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.22) 下载 `TzScheduleCheck-0.0.22.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.21`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.21)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.22`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.22)
 
 要直接检查 iCalendar，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck/calendar" @icalcheck`。调用 `@icalcheck.preflight` 可从内存读取日历和时区快照。[完整调用示例](cmd/calendar/main.mbt)和[接口定义](calendar/pkg.generated.mbti)随源码提供。
 
@@ -224,6 +224,17 @@ python scripts/prepare_snapshot.py --release 2024b --zoneinfo path/to/compiled-z
 区间定义为 `[start, end)`，相接不视为冲突。固定时长按经过秒数计算，墙钟结束时两版分别解出 UTC 端点。报告的结束偏移取排他终点那一刻的偏移。每对事件在新版重叠、旧版两条都已解析且不重叠，才算新增。旧版未解析而新版重叠的事件对会单独计入 `overlaps_without_old_baseline`。报告按字典序稳定输出，相同字节不受本机时区或当前日期影响。对比最多检查 50,000 个新版重叠对并保留 1,000 对新增冲突，达到上限且还有结果待检查时退出 `2`，汇总是部分结果。
 
 核心库处理已展开的独占预约。独立应用支持单次预约和每周同一天、最多 52 次的有限系列，能处理单次排除、取消和改期。暂不处理资源容量、多资源事件、自动识别时区改名、其他重复规则和自动改期。导出的 UTC 时刻和 TZID 不能单独证明当初采用了哪种锚定语义。
+
+## 核心路径测试
+
+在源码根目录运行以下命令，检查 CSV 转义、DST 跳时和重复时段、每周预约例外、时区快照与退出码。另有 16 组独立逐对计算测试，覆盖 512 笔模拟预约。GitHub Actions 分别在 Windows 与 Linux 跑发布模式和覆盖率测试，要求覆盖点命中率至少 90%，并核对两端的业务报告和覆盖点计数。
+
+```sh
+moon test --target js --release
+moon coverage clean
+moon test --target js --enable-coverage
+moon coverage report -f summary
+```
 
 ## 构建与验证
 

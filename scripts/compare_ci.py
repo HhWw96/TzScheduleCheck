@@ -12,10 +12,13 @@ def compare(jobs, sha):
     for j in jobs:
         if j["commit"] != sha or not sha:
             raise ValueError("Wrong commit in the CI artifact")
+        metrics = j["coverage"]
+        if not 0 < metrics["covered"] <= metrics["total"] or metrics["covered"] * 100 < metrics["total"] * 90:
+            raise ValueError("Insufficient MoonBit coverage")
         p = j["portability"]
         if p["runs"] != 21 or len(p["scenarios"]) != 7 or len(p["host_offsets_minutes"]) != 3:
             raise ValueError("Incomplete host zone checks")
-    for key in ("version", "checks", "reports", "result_sha256", "timeline_sha256", "portability", "calendar"):
+    for key in ("version", "checks", "reports", "result_sha256", "timeline_sha256", "portability", "calendar", "coverage"):
         if jobs[0][key] != jobs[1][key]:
             raise ValueError(f"Windows and Linux disagree on {key}")
 

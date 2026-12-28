@@ -1,5 +1,5 @@
 {
-  "version": "0.0.21",
+  "version": "0.0.22",
   "window": null,
   "scope": "mapped_resources",
   "calendar_sha256": "520bb6e3d57dc53458046441399e049d2dd2dcd2f03f080f70f5b3638ec9553c",
@@ -43,7 +43,7 @@
   "issues": [],
   "report": {
     "schema_version": 1,
-    "tool_version": "0.0.21",
+    "tool_version": "0.0.22",
     "input_format": "json",
     "complete": true,
     "exit_code": 1,
