@@ -22,3 +22,7 @@
 - FOSDEM 2026 的[公开日程](https://archive.fosdem.org/2026/schedule/)由 FOSDEM 发布，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。scripts/calendar/fosdem 中的日程已删减与转换，仅保留定位场次、时区、地点与计时所需字段。两份原始文件及房间说明的链接、抓取时间和摘要见 sources.json。
 - America/Vancouver 及 Europe/Brussels 来自 [tzdata 2026.1](https://pypi.org/project/tzdata/2026.1/) 和 [2026.2](https://pypi.org/project/tzdata/2026.2/) 的 Python wheel。SHA-256 分别为 `4b1d2be7ac37ceafd7327b961aa3a54e467efbdb563a23655fbfe0d39cfc42a9` 和 `bbe9af844f658da81a5f95019480da3a89415801f6cc966806612cc7169bffe7`。对应 IANA 2026a 和 2026b，见 [官方规则变更](https://data.iana.org/time-zones/tzdb/NEWS)。每个区文件摘要在相应 manifest.json。许可见 licenses 下的 tzdb 和 python-tzdata 文件。
 - [活动一](https://vpl.bibliocommons.com/v2/events/6a613a4e4523092f0031e805)与[活动二](https://vpl.bibliocommons.com/v2/events/6a613a7de9de6536001d97f1)的公开索引启发了相邻场次的设计。原站详情未能直接复查，三个 vancouver 文件均按模拟案例处理。场地独占、当地时间固定、UTC 占用、改期和全部编号均为模型设定。未使用场馆内部数据，无场馆事故或采用声明。
+
+## 固定 UTC 时刻
+
+[scripts/display_cases.json](scripts/display_cases.json) 仅记录 2026 年 12 月 28 日核对的 [Nextcloud Calendar #9142](https://github.com/nextcloud/calendar/issues/9142)、[Cal.diy #30104](https://github.com/calcom/cal.diy/issues/30104)、[BC Gov LCFS #5125](https://github.com/bcgov/lcfs/issues/5125) 中的四个 UTC 输入事实及链接。当地值由快照换算，其余五项为自建边界测试。未收录原文、代码、截图或个人日历。仅验证时区转换，未执行第三方产品，也不代表其采用本项目。
