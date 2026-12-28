@@ -1,0 +1,73 @@
+{
+  "zone": "America/Vancouver",
+  "checked": "2026-12-28",
+  "snapshots": {
+    "2026a": "129a2eef5b147dfbc7075addef04f492bbe8de8917015e39fd359c385a72dba4",
+    "2026b": "7d23681b36849ac7f50537b9c02bd8d3aa000b98bd3d1825ce85e7ea3e5534c9"
+  },
+  "points": [
+    {
+      "id": "nextcloud-9142",
+      "utc": "2026-11-01T20:00:00Z",
+      "before": "2026-11-01T12:00:00",
+      "after": "2026-11-01T13:00:00",
+      "source": "https://github.com/nextcloud/calendar/issues/9142"
+    },
+    {
+      "id": "cal-30104",
+      "utc": "2026-11-23T00:00:00Z",
+      "before": "2026-11-22T16:00:00",
+      "after": "2026-11-22T17:00:00",
+      "source": "https://github.com/calcom/cal.diy/issues/30104"
+    },
+    {
+      "id": "cal-change-30104",
+      "utc": "2026-11-23T01:00:00Z",
+      "before": "2026-11-22T17:00:00",
+      "after": "2026-11-22T18:00:00",
+      "source": "https://github.com/calcom/cal.diy/issues/30104"
+    },
+    {
+      "id": "bcgov-5125",
+      "utc": "2026-12-01T18:00:00Z",
+      "before": "2026-12-01T10:00:00",
+      "after": "2026-12-01T11:00:00",
+      "source": "https://github.com/bcgov/lcfs/issues/5125"
+    },
+    {
+      "id": "winter-ctrl",
+      "utc": "2024-01-15T20:00:00Z",
+      "before": "2024-01-15T12:00:00",
+      "after": "2024-01-15T12:00:00",
+      "source": null
+    },
+    {
+      "id": "pre-ctrl",
+      "utc": "2026-10-25T20:00:00Z",
+      "before": "2026-10-25T13:00:00",
+      "after": "2026-10-25T13:00:00",
+      "source": null
+    },
+    {
+      "id": "calendar-date",
+      "utc": "2026-11-23T07:30:00Z",
+      "before": "2026-11-22T23:30:00",
+      "after": "2026-11-23T00:30:00",
+      "source": null
+    },
+    {
+      "id": "before-edge",
+      "utc": "2026-11-01T08:59:59Z",
+      "before": "2026-11-01T01:59:59",
+      "after": "2026-11-01T01:59:59",
+      "source": null
+    },
+    {
+      "id": "at-edge",
+      "utc": "2026-11-01T09:00:00Z",
+      "before": "2026-11-01T01:00:00",
+      "after": "2026-11-01T02:00:00",
+      "source": null
+    }
+  ]
+}

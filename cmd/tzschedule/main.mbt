@@ -17,6 +17,7 @@ fn usage() -> String {
   let text =
     #|Usage:
     #|  tzschedule check --old DIR --new DIR --workload FILE [--input-format json|csv] [--format text|json]
+    #|  tzschedule display --old DIR --new DIR --zone TZID (--utc ISOZ | --workload FILE)
     #|  tzschedule --version
     #|
     #|Compare the same frozen schedule against two pinned TZif snapshots.
@@ -138,7 +139,10 @@ fn load_snapshot(
 }
 
 ///|
-fn run_check(options : CheckOptions) -> @check.CheckResult raise CliError {
+fn run_check(
+  options : CheckOptions,
+  viewer? : String,
+) -> @check.CheckResult raise CliError {
   let read = read_file(options.workload, "", @check.max_workload_bytes)
   let error = read.error()
   if !error.is_empty() {
@@ -154,8 +158,18 @@ fn run_check(options : CheckOptions) -> @check.CheckResult raise CliError {
   } catch {
     err => raise ErrorWithCode("invalid_workload", err.message())
   }
-  let old = load_snapshot(options.old, workload.zones(), "old")
-  let new_ = load_snapshot(options.new_, workload.zones(candidate=true), "new")
+  let a = workload.zones()
+  let b = workload.zones(candidate=true)
+  if viewer is Some(zone) {
+    if !a.contains(zone) {
+      a.push(zone)
+    }
+    if !b.contains(zone) {
+      b.push(zone)
+    }
+  }
+  let old = load_snapshot(options.old, a, "old")
+  let new_ = load_snapshot(options.new_, b, "new")
   @check.check(workload, sha256(bytes), old, new_)
 }
 
@@ -195,6 +209,11 @@ fn dispatch(args : ArrayView[String]) -> Reply {
   }
   if args.length() == 1 && args[0] == "--version" {
     return { out: "TzScheduleCheck v\{@check.version}", err: "", status: 0, }
+  }
+  if args[0] == "display" {
+    return display(args) catch {
+      ErrorWithCode(code, detail) => report_error(true, code, detail)
+    }
   }
   let config = options(args) catch {
     ErrorWithCode(code, detail) => {

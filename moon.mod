@@ -1,6 +1,6 @@
 name = "HhWw96/tzschedulecheck"
 
-version = "0.0.23"
+version = "0.0.24"
 
 readme = "README.md"
 

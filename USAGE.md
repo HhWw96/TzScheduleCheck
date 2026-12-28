@@ -2,11 +2,35 @@
 
 [快速上手](README.md) · [交互预检](https://hhww96.github.io/TzScheduleCheck/) · [日历导入](scripts/calendar/README.md)
 
-## 获取 v0.0.23
+## 固定 UTC 预约，核对通知上的当地时间
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.23) 下载 `TzScheduleCheck-0.0.23.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+使用 Node.js 22.13 或更高版本，在解压目录执行以下命令。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.23`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.23)
+```sh
+node dist/tzschedule.js display --old examples/tzdb/2026a --new examples/tzdb/2026b --zone America/Vancouver --utc 2026-11-01T20:00:00Z
+python scripts/test_display.py
+```
+
+第一条命令只需要一个时刻。输出的 `before.wall_time` 为 12:00，`after.wall_time` 为 13:00，偏移从 −28800 变为 −25200 秒，`delta_seconds` 为 3600，返回 0。UTC 采用 1970 至 2099 年的整秒格式 YYYY-MM-DDTHH:MM:SSZ。必须显式提供两份清单都有的显示时区。缺少数据或格式错误返回 2。
+
+| 来源或对照 | UTC | 2026a 温哥华 | 2026b 温哥华 |
+| --- | --- | --- | --- |
+| [Nextcloud Calendar #9142](https://github.com/nextcloud/calendar/issues/9142) | 11 月 1 日 20:00 | 12:00 | 13:00 |
+| [Cal.diy #30104 原预约及改期](https://github.com/calcom/cal.diy/issues/30104) | 11 月 23 日 00:00 和 01:00 | 前一天 16:00 和 17:00 | 前一天 17:00 和 18:00 |
+| [BC LCFS #5125 验收例](https://github.com/bcgov/lcfs/issues/5125) | 12 月 1 日 18:00 | 10:00 | 11:00 |
+| 自建跨日对照 | 11 月 23 日 07:30 | 22 日 23:30 | 23 日 00:30 |
+
+表内均为 2026 年。第二条命令使用 Python 3.11+ 的 zoneinfo 读取相同的 TZif 文件，比对两版每个时刻的日期、时间、秒偏移和数据摘要。共 4 个公开时刻和 5 个自建对照，6 个开始端改变，含 1 个跨日。为验证区间，脚本给每条输入分配独立模拟资源和 1 秒长度。另有 1 条仅在结束端发生改变。2024 年冬季两版均为 UTC−8，可以识别把 UTC−7 套给所有日期的错误。详见[事实与快照摘要](scripts/display_cases.json)。
+
+将 `--utc 时刻` 换成 `--workload 文件.json`，可分别读取 `display_changes` 和 `check`。前者只含两侧均已解析、UTC 区间相同且至少一端当地显示改变的固定 UTC 预约。后者保留原来的冲突和诊断。先检查完整性，再处理通知。单独改变通知不计入 `changed_events` 或 `affected_events`。有新增冲突返回 1，不完整优先返回 2。原来的 `check` 命令不需要新参数。
+
+MoonBit 通过 `@check.snapshot_from_bytes` 验证两侧显示时区，调用 `@check.compare_instant(utc, zone, before, after)` 或 `result.display_changes(zone)`。不要给 UTC 日历记录追加 TZID。
+
+## 获取 v0.0.24
+
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.24) 下载 `TzScheduleCheck-0.0.24.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.24`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.24)
 
 要直接检查 iCalendar，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck/calendar" @icalcheck`。调用 `@icalcheck.preflight` 可从内存读取日历和时区快照。[完整调用示例](cmd/calendar/main.mbt)和[接口定义](calendar/pkg.generated.mbti)随源码提供。
 

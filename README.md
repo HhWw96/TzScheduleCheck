@@ -4,7 +4,9 @@
 
 一场温哥华周会定在每周一 16:00。实验室里还有一笔固定在 UTC 23:30–23:45 的占用。用 IANA 2026a 计算，11 月 9 日的周会在次日 UTC 00:00 开始。换成 2026b 后，周会提前到当日 UTC 23:00，两笔预约重叠 15 分钟。只把这一场改到当地 17:00，重新检查就能确认冲突已解除。
 
-[**打开在线预检**](https://hhww96.github.io/TzScheduleCheck/) · [下载 v0.0.23 运行包](https://github.com/HhWw96/TzScheduleCheck/releases/download/v0.0.23/TzScheduleCheck-0.0.23.zip) · [五分钟复现](REVIEW.md) · [Mooncakes](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.23) · [持续集成](https://github.com/HhWw96/TzScheduleCheck/actions/workflows/ci.yml)
+[**打开在线预检**](https://hhww96.github.io/TzScheduleCheck/) · [下载 v0.0.24 运行包](https://github.com/HhWw96/TzScheduleCheck/releases/download/v0.0.24/TzScheduleCheck-0.0.24.zip) · [五分钟复现](REVIEW.md) · [Mooncakes](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.24) · [持续集成](https://github.com/HhWw96/TzScheduleCheck/actions/workflows/ci.yml)
+
+**另一种风险是通知显示错误。** [Nextcloud 的公开问题](https://github.com/nextcloud/calendar/issues/9142)给出 2026 年 11 月 1 日 20:00 UTC。用两版规则换算，同一个时刻在温哥华从中午 12 点变成下午 1 点。预约没有移动，可以单独复核提醒。[四个公开时刻和五个对照](USAGE.md#固定-utc-预约核对通知上的当地时间)可离线重算。
 
 ## 先改一次周会时间
 
@@ -25,7 +27,7 @@ node scripts/review.mjs
 **从源码构建**需要 [MoonBit](https://www.moonbitlang.com/download/) 和 Node.js。CI 固定使用 `moonc v1.0.0-rc3+59b6157b9`，见[工具链清单](toolchain.json)。首次下载依赖需要网络。
 
 ```sh
-git clone --branch v0.0.23 https://github.com/HhWw96/TzScheduleCheck.git
+git clone --branch v0.0.24 https://github.com/HhWw96/TzScheduleCheck.git
 cd TzScheduleCheck
 moon update
 moon check --target js --deny-warn
@@ -60,7 +62,7 @@ node dist/calendar.js scripts/calendar/weekly/original.ics scripts/calendar/room
 ## 在 MoonBit 中使用
 
 ```sh
-moon add HhWw96/tzschedulecheck@0.0.23
+moon add HhWw96/tzschedulecheck@0.0.24
 ```
 
 选择 JS 目标。按需在 `moon.pkg` 导入以下包。

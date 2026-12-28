@@ -98,6 +98,8 @@ def main():
     proof["browser"] = json.loads(subprocess.check_output(
         ["node", "scripts/site.mjs"], cwd=ROOT, env=env, timeout=90))
     proof["site_sha256"] = hashlib.sha256((ROOT / "dist/index.html").read_bytes()).hexdigest()
+    proof["display"] = json.loads(subprocess.check_output(
+        [sys.executable, "scripts/test_display.py"], cwd=ROOT, env=env, timeout=90))
     proof["portability"] = check_portability()
     with TemporaryDirectory(prefix="calendar-ci-") as app_dir:
         app = Path(app_dir)/"calendar.js"

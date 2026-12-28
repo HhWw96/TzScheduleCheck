@@ -11,6 +11,8 @@ pub fn check(Workload, String, Snapshot, Snapshot) -> CheckResult
 
 pub fn check_bytes(Bytes, Snapshot, Snapshot, csv? : Bool) -> CheckResult raise InputError
 
+pub fn compare_instant(String, String, Snapshot, Snapshot) -> DisplayPoint raise InputError
+
 pub fn content_sha256(Bytes) -> String
 
 pub fn encode_bookings(Array[Booking]) -> Bytes raise InputError
@@ -68,6 +70,7 @@ pub struct CheckResult {
   resolved_both : Int32
 }
 pub fn CheckResult::affected_events(Self, resource_id? : String) -> Array[AffectedEvent]
+pub fn CheckResult::display_changes(Self, String) -> Array[DisplayChange] raise InputError
 pub fn CheckResult::exit_code(Self) -> Int32
 pub fn CheckResult::impact(Self) -> Impact
 pub fn CheckResult::new_overlaps(Self) -> Array[Overlap]
@@ -77,6 +80,24 @@ pub fn CheckResult::review_issues(Self) -> Array[ReviewIssue]
 
 type ComparedEvent
 
+#derive(@json.ToJson)
+pub struct DisplayChange {
+  event_id : String
+  resource_id : String
+  start : DisplayPoint
+  end : DisplayPoint
+}
+
+#derive(@json.ToJson)
+pub struct DisplayPoint {
+  utc : String
+  zone : String
+  before : LocalLabel
+  after : LocalLabel
+  delta_seconds : Int32
+  date_changed : Bool
+}
+
 type Event
 
 pub struct Impact {
@@ -85,6 +106,14 @@ pub struct Impact {
   introduced_conflicts : Int32
   truncated : Bool
   complete : Bool
+}
+
+#derive(@json.ToJson)
+pub struct LocalLabel {
+  release : String
+  tzif_sha256 : String
+  wall_time : String
+  offset_seconds : Int32
 }
 
 pub struct Manifest {
