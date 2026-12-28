@@ -1,13 +1,11 @@
 ///|
 /// Check availability independently of event parsing. If one zone is unknown,
 /// keep verified rows in other zones and let the outer review status win.
-fn available_zones(input : Imported) -> Imported raise {
-  let old = @check.parse_manifest(
-    read(argument(2) + "/manifest.json", @check.max_manifest_bytes),
-  )
-  let current = @check.parse_manifest(
-    read(argument(3) + "/manifest.json", @check.max_manifest_bytes),
-  )
+fn available_zones(
+  input : Imported,
+  old : @check.Manifest,
+  current : @check.Manifest,
+) -> Imported raise {
   let rows : Array[Json] = []
   let missing : Map[String, String] = Map([])
   for row in input.rows {
@@ -38,5 +36,5 @@ fn available_zones(input : Imported) -> Imported raise {
       fail("missing time zone")
     }
   }
-  { rows, log: input.log, issues: input.issues, }
+  { ..input, rows, }
 }

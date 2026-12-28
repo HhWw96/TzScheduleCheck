@@ -67,7 +67,9 @@ def main():
     run(moon, "fmt", "--check")
     run(moon, "check", "--target", "js", "--deny-warn")
     run(moon, "test", "--target", "js", "--frozen")
-    run(sys.executable, "scripts/build.py", "--moon", moon, "--frozen")
+    env["TZ_MOON"] = str(moon)
+    run("node", "scripts/build.mjs", "--frozen")
+    run("node", "scripts/review.mjs")
     run(sys.executable, "scripts/test_public_audit.py")
     run(sys.executable, "scripts/test_packages.py")
     run(sys.executable, "scripts/public_audit.py")
@@ -85,9 +87,7 @@ def main():
         proof["calendar"] = json.loads(subprocess.check_output(
             [sys.executable, "scripts/calendar_app.py", "--candidate", "--self-test", "--build", app],
             cwd=ROOT, env=env, timeout=210))
-        proof["calendar_cli_sha256"] = hashlib.sha256(app.read_bytes()).hexdigest()
-        # Keep the checked executable available to the offline reviewer.
-        (ROOT / "dist/calendar.js").write_bytes(app.read_bytes())
+        proof["calendar_cli_sha256"] = hashlib.sha256((ROOT / "dist/calendar.js").read_bytes()).hexdigest()
     run(sys.executable, "scripts/test_calendar_report.py")
     print("Host timezone checks:", proof["portability"]["runs"], proof["portability"]["result_sha256"])
     print(json.dumps({k: v for k, v in proof.items() if k != "portability"}, indent=2))

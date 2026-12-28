@@ -22,22 +22,10 @@ version = "0.1.0"
 preferred_target = "js"
 import {{
   "{LIB}@{version()}",
-  "justinwongcn/moon-ical@0.6.0",
 }}
 ''', encoding="utf8", newline="\n")
-    (app/"moon.pkg").write_text('''import {
-  "HhWw96/tzschedulecheck" @check,
-  "justinwongcn/moon-ical" @ical,
-  "justinwongcn/moon-ical/ical/model" @model,
-  "justinwongcn/moon-ical/ical/text" @text,
-  "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/json",
-}
-
-pkgtype(kind: "executable")
-''', encoding="utf8", newline="\n")
-    for template in APP.glob("*.mbt.in"):
-        shutil.copyfile(template, app/template.stem)
+    for name in ("main.mbt", "moon.pkg"):
+        shutil.copyfile(ROOT/"cmd/calendar"/name, app/name)
 
 
 def compile_app(root, candidate, moon):
@@ -55,6 +43,7 @@ def compile_app(root, candidate, moon):
         for pattern in ["*.mbt", "moon.mod", "moon.pkg"]:
             for src in ROOT.glob(pattern):
                 shutil.copyfile(src, lib/src.name)
+        shutil.copytree(ROOT/"calendar", lib/"calendar")
         run("work", "init", "candidate", "calendar", cwd=root)
     raw = run("build", ".", "--target", "js", "--release", "--deny-warn", "--output-json")
     items = [json.loads(s) for s in raw.splitlines() if s.startswith(b"{")]

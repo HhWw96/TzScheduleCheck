@@ -79,6 +79,7 @@ def package(report_dir: Path, node: str = "node") -> dict:
     evidence = json.loads(reports["verification/acceptance.json"])
     runtime = {name: (ROOT / name).read_bytes() for name in RUNTIME}
     runtime.update(directory_inputs(ROOT / "scripts/calendar"))
+    runtime.update(directory_inputs(ROOT / "cmd/calendar"))
     if evidence["tool_version"] != version or evidence["cli_sha256"] != sha(runtime["dist/tzschedule.js"]):
         raise ValueError("verification report does not match the built CLI and version")
     if evidence["fixtures"] != {
@@ -96,6 +97,7 @@ def package(report_dir: Path, node: str = "node") -> dict:
         if p.is_file() and p.suffix in (".mbt", ".mbti")
     })
     source.update(directory_inputs(ROOT / "cmd"))
+    source.update(directory_inputs(ROOT / "calendar"))
     source.update(directory_inputs(ROOT / "scripts"))
     source.update(directory_inputs(ROOT / ".github"))
     return {

@@ -1,6 +1,6 @@
 # 日历预检应用
 
-运行包中已附带独立应用，可以直接运行以下命令。示例返回 1，表示检测到新增重叠。将文件名改成 moved.ics 再检查，返回 0。
+源码用户请先在根目录运行 `moon update` 及 `node scripts/build.mjs`。运行包中已附带独立应用，可以直接运行以下命令。示例返回 1，表示检测到新增重叠。将文件名改成 moved.ics 再检查，返回 0。
 
 ```sh
 node dist/calendar.js scripts/calendar/weekly/original.ics scripts/calendar/rooms.json examples/tzdb/2026a examples/tzdb/2026b
@@ -8,7 +8,9 @@ node dist/calendar.js scripts/calendar/weekly/original.ics scripts/calendar/room
 
 将标准输出保存为 UTF-8 JSON 后，可运行 `node scripts/report.mjs result.json result.html`。如果没有有效时段，请直接查看 JSON 中的原因和去向。下方介绍如何从公开库重新编译。
 
-请在项目根目录或解压的运行包中操作。使用 Python 3.11+、MoonBit、Node.js 22.13+。首次安装需要网络，编译后的 JS 与输入文件可单独带到离线电脑。选择一个尚不存在的输出路径。
+在自己的 MoonBit 项目中使用 `moon add HhWw96/tzschedulecheck`，导入 `"HhWw96/tzschedulecheck/calendar" @icalcheck`。`@icalcheck.preflight` 接收日历字节、地点映射字节、旧新清单字节和加载函数。函数参数依次为是否读取候选版本和时区名，返回 TZif 字节。调用方式见 [cmd/calendar](../../cmd/calendar/main.mbt)。
+
+以下为可选的独立工程验证。请在项目根目录或解压的运行包中操作。使用 Python 3.11+、MoonBit、Node.js 22.13+。首次安装需要网络，编译后的 JS 与输入文件可单独带到离线电脑。选择一个尚不存在的输出路径。
 
 ```sh
 moon update

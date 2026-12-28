@@ -1,5 +1,11 @@
 # 版本记录
 
+## 0.0.21 · 将日历预检作为 MoonBit 包发布
+
+- 新增 `HhWw96/tzschedulecheck/calendar` 包。传入 iCalendar、地点映射、两份清单和读取时区字节的函数，即可直接在 MoonBit 应用内检查预约。
+- 在项目中直接构建两个命令行入口。用 `node scripts/build.mjs` 和 `node scripts/review.mjs` 构建并复现 12 组示例，这条路径无需 Python。
+- 在 CI 中分别运行源码命令行和独立 MoonBit 工程，发布后从 Mooncakes 重新安装复验。
+
 ## 0.0.20 · 从公开记录到单次改期复检
 
 - 运行包内置独立 MoonBit 日历应用。离线报告展示四组公开证据，三周模拟预约可逐次查看原定、取消、改期和例外未匹配的结果。

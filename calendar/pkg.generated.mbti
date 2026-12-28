@@ -1,0 +1,17 @@
+// Generated file, DON'T EDIT IT
+package "HhWw96/tzschedulecheck/calendar"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn preflight(Bytes, Bytes, Bytes, Bytes, (Bool, String) -> Bytes raise, from_date? : String, until_date? : String, fosdem? : Bool) -> (@json.Json, Int32) raise
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,6 +1,6 @@
 name = "HhWw96/tzschedulecheck"
 
-version = "0.0.20"
+version = "0.0.21"
 
 readme = "README.md"
 
@@ -17,6 +17,7 @@ preferred_target = "js"
 supported_targets = "js"
 
 import {
+  "justinwongcn/moon-ical@0.6.0",
   "caijiewei295/tzif-engine@0.1.0",
   "moonbitlang/x@0.5.7",
 }

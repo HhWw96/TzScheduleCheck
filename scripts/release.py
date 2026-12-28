@@ -85,7 +85,8 @@ def main() -> int:
             folder = Path(temp)
             app = compile_app(folder, True, moon)
             self_test(app,folder)
-            shutil.copyfile(app, DIST/"calendar.js")
+        with tempfile.TemporaryDirectory(prefix="calendar-cli-") as temp:
+            self_test(DIST/"calendar.js", Path(temp))
         delivery = package(results, args.node)
         delivery["portability"] = portability
         delivery["extracted_bundle_exit_codes"] = replay_bundle(

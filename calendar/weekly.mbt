@@ -19,9 +19,9 @@ fn stamp(value : String) -> String {
 }
 
 ///|
-fn in_window(label : String) -> Bool {
+fn in_window(input : Imported, label : String) -> Bool {
   let day = label[:10].to_owned()
-  argument(5) == "" || (day >= argument(4) && day < argument(5))
+  input.until_date == "" || (day >= input.from_date && day < input.until_date)
 }
 
 ///|
@@ -65,7 +65,7 @@ fn record_event(
   state : String,
 ) -> Unit {
   info.set("effective_start", Json::string(effective))
-  if in_window(effective) {
+  if in_window(input, effective) {
     info.set("state", Json::string(state))
     input.rows.push(row)
   } else {
@@ -190,6 +190,8 @@ fn collect(
   calendar : @model.Component,
   rooms : Map[String, Json],
   fosdem : Bool,
+  from_date : String,
+  until_date : String,
 ) -> Imported raise {
   guard property(calendar, "VERSION").value == "2.0" else {
     fail("expected version 2.0")
@@ -201,7 +203,13 @@ fn collect(
   if fosdem && property(calendar, "X-WR-TIMEZONE").value != "Europe/Brussels" {
     fail("unknown FOSDEM zone")
   }
-  let result : Imported = { rows: [], log: [], issues: [], }
+  let result : Imported = {
+    from_date,
+    until_date,
+    rows: [],
+    log: [],
+    issues: [],
+  }
   let seen : Map[String, Bool] = Map([])
   let overrides : Map[String, Array[Int32]] = Map([])
   let used : Map[Int32, Bool] = Map([])
