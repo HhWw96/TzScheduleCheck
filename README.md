@@ -240,6 +240,8 @@ node scripts/review.mjs
 
 若要在全新工具链下复验，使用 Python 3.12 和 Node.js 24 运行 `python scripts/hosted.py`。公开下载入口可能随时间更新，文件摘要不匹配时会停止。已有经核验的归档可放在环境变量 `TZ_CI_DOWNLOADS` 指向的目录中，仍逐一核验。
 
+不同平台的编译器可能生成字节不同的 JavaScript。源码构建写入本机两个程序的摘要到 `dist/build.json`，复验还会逐一核对版本和业务结果。运行包按随附的 `SHA256SUMS.txt` 核对原始发布文件。
+
 若依赖已下载，构建可加 `--frozen`。若 `moon` 不在 PATH 中，可通过环境变量 `TZ_MOON` 指定可执行文件路径。Python 对照用 `zoneinfo.ZoneInfo.from_file` 分别读取两份实际 TZif，并逐对穷举比较，独立核对 MoonBit 的 UTC 候选、偏移、时长、冲突集合和退出码。
 
 执行 `python scripts/release.py --frozen` 可重复验收、打包并在新解压目录复跑示例。每版生成运行包 `dist/TzScheduleCheck-0.0.x.zip`、源码包 `dist/TzScheduleCheck-0.0.x-source.zip`，以及含测试数、包摘要和复跑退出码的 `verification/releases/v0.0.x/delivery.json`。版本变化见 [CHANGELOG.md](CHANGELOG.md)。

@@ -1,6 +1,7 @@
 // Build both production entry points with the local MoonBit toolchain.
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const cwd = fileURLToPath(new URL('../', import.meta.url))
@@ -19,6 +20,7 @@ function run(tool, args) {
 }
 delete process.env.MOON_WORK
 mkdirSync(new URL('../dist/', import.meta.url), { recursive: true })
+const artifacts = {}
 for (const name of ['tzschedule', 'calendar']) {
   const pkg = 'cmd/' + name
   const args = ['build', pkg, '--target', 'js', '--release', '--deny-warn', '--output-json']
@@ -28,8 +30,11 @@ for (const name of ['tzschedule', 'calendar']) {
     .filter(x => x.$message_type === 'artifact' && x.package === 'HhWw96/tzschedulecheck/' + pkg)
   if (paths.length !== 1 || !paths[0].path.endsWith('.js')) throw Error('Missing executable for ' + pkg)
   copyFileSync(paths[0].path, new URL('../dist/' + name + '.js', import.meta.url))
+  artifacts[name] = createHash('sha256').update(readFileSync(paths[0].path)).digest('hex')
   console.log('Built dist/' + name + '.js')
 }
+// A source build is platform-specific. Released runtime files have their own manifest.
+writeFileSync(new URL('../dist/build.json', import.meta.url), JSON.stringify(artifacts) + '\n')
 if (!flags.includes('--binaries')) {
   process.stdout.write(run(process.execPath, ['scripts/report.mjs', '--demo', 'dist/review.html']))
 }

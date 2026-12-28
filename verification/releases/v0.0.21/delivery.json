@@ -5,12 +5,12 @@
   "checks_passed": 81,
   "runtime": {
     "file": "TzScheduleCheck-0.0.21.zip",
-    "sha256": "5bcced337088091e777f94560285a1389647cb2fef78f56f8e6051f2c8c39df9",
+    "sha256": "c0c65ca8460f6855ca9acc75edb0bf5fa11e2d51cb001957fdfeae6241120890",
     "files": 93
   },
   "source": {
     "file": "TzScheduleCheck-0.0.21-source.zip",
-    "sha256": "e6245d62c4f14f80b4aff6ef020f7c449da9a57c2058e3c9309948db59c0fd31",
+    "sha256": "65cef202ab2487298b41ec0b6cefe3d9fd8d3c5d590eff8821a8c9a08968598a",
     "files": 129
   },
   "portability": {

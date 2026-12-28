@@ -35,7 +35,14 @@ function review() {
     for(const key of required)assert(names.has(key),'Missing manifest entry: '+key)
     results.files_verified=names.size
   }
-  assert.equal(sha(file('dist/tzschedule.js')),recorded.cli_sha256)
+  if(source) {
+    const built=JSON.parse(file('dist/build.json'))
+    for(const name of ['tzschedule','calendar']){
+      assert.equal(sha(file('dist/'+name+'.js')),built[name],'changed since source build: '+name)
+    }
+  }else{
+    assert.equal(sha(file('dist/tzschedule.js')),recorded.cli_sha256)
+  }
   const version=run(['dist/tzschedule.js','--version'])
   assert.equal(version,'TzScheduleCheck v'+recorded.tool_version)
   if(!jsonMode) console.log(version, results.files_verified ?
