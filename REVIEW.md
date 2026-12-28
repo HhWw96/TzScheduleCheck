@@ -1,10 +1,12 @@
 # 时区升级前，用五分钟核对一间房的预约
 
-[直接在浏览器中试用](https://hhww96.github.io/TzScheduleCheck/)，或打开运行包的 `dist/index.html`。先点“改到 17:00 复检”，再将时间改为 16:30 和 16:45，对照 15 分钟重叠和首尾相接的区别。点击“下载日历”和“下载检查结果”可以保留用于复算的输入和输出。下表使用另一页的详细报告。
+先用 [Nextcloud 的公开时刻](https://github.com/nextcloud/calendar/issues/9142)核对 12:00 到 13:00 的变化。切到“跨午夜”，确认两版当地日期不同。再切到“历史冬季”，两边应均为 UTC−8。点击下载输入和结果，可在[终端复核](USAGE.md#自己动手复算)。
+
+[直接在浏览器中试用](https://hhww96.github.io/TzScheduleCheck/)，或打开运行包的 `dist/index.html`。在第二部分点“改到 17:00 复检”，再将时间改为 16:30 和 16:45，对照 15 分钟重叠和首尾相接的区别。点击“下载日历”和“下载检查结果”可以保留用于复算的输入和输出。下表使用另一页的详细报告。
 
 一场温哥华周会约在每周一 16 时。时区规则变化后，哪一周会和已经固定的占用撞在一起？如果只改其中一场，其他周会不会跟着变？
 
-从 [v0.0.25 发布页](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.25) 下载 `TzScheduleCheck-0.0.25.zip`。对照同页的 SHA-256，解压后打开 `dist/review.html`。以下演示从打开文件开始，查看报告无需网络。
+从 [v0.0.26 发布页](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.26) 下载 `TzScheduleCheck-0.0.26.zip`。对照同页的 SHA-256，解压后打开 `dist/review.html`。以下演示从打开文件开始，查看报告无需网络。
 
 | 用时 | 点击 | 重点核对 |
 | --- | --- | --- |
@@ -58,24 +60,24 @@ python scripts/calendar_app.py --export ../tz-calendar
 
 ## 查验发布与持续集成
 
-打开本版发布页的提交及 GitHub Actions 链接。核对同一提交的两项系统检查和 `compare` 都已成功，再对照[交付记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.25/verification/releases/v0.0.25/delivery.json)中的运行包和源码包摘要。[依赖与输入许可](THIRD_PARTY.md)和 [MIT 许可](LICENSE)随包保留。
+打开本版发布页的提交及 GitHub Actions 链接。核对同一提交的两项系统检查和 `compare` 都已成功，再对照[交付记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.26/verification/releases/v0.0.26/delivery.json)中的运行包和源码包摘要。[依赖与输入许可](THIRD_PARTY.md)和 [MIT 许可](LICENSE)随包保留。
 
 运行 `python scripts/portability.py` 复验 7 组边界条件 × 3 个进程时区。达到 50,000 对扫描上限或 1,000 对输出上限，都必须返回 2，并保留已确认的冲突。Windows 和 Ubuntu 分别核对后比较业务结果。
 
-安装 MoonBit 后运行以下两条命令。它们在一个空工程安装指定版本的 [Mooncakes 库](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.25)，核对受影响预约的编号和起止、冲突双方和交集、未决原因及退出码。
+安装 MoonBit 后运行以下两条命令。它们在一个空工程安装指定版本的 [Mooncakes 库](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.26)，核对受影响预约的编号和起止、冲突双方和交集、未决原因及退出码。
 
 ```sh
 moon update
 python scripts/consumer_check.py
 ```
 
-要进一步核对归档，把 GitHub 的两个 ZIP 和 [Mooncakes 原包](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.25.zip)放在当前目录，然后运行下列命令。它读取三个 ZIP，无需解压这三个输入或访问网络。脚本将两个 GitHub 文件的摘要与 Mooncakes 内的交付记录比对，核查清单、共享文件和版本。仍应另从发布页确认来源和摘要。
+要进一步核对归档，把 GitHub 的两个 ZIP 和 [Mooncakes 原包](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.26.zip)放在当前目录，然后运行下列命令。它读取三个 ZIP，无需解压这三个输入或访问网络。脚本将两个 GitHub 文件的摘要与 Mooncakes 内的交付记录比对，核查清单、共享文件和版本。仍应另从发布页确认来源和摘要。
 
 ```sh
-python scripts/check_packages.py TzScheduleCheck-0.0.25.zip TzScheduleCheck-0.0.25-source.zip 0.0.25.zip
+python scripts/check_packages.py TzScheduleCheck-0.0.26.zip TzScheduleCheck-0.0.26-source.zip 0.0.26.zip
 ```
 
-## v0.0.11 至 v0.0.24 的发布记录
+## v0.0.11 至 v0.0.25 的发布记录
 
 每行的标签、提交和 Actions 属于同一版本。三个摘要列出 SHA-256 的前 12 位以便定位。完整 GitHub 归档摘要见各版交付记录，Mooncakes 摘要可通过下载对应归档计算。
 
@@ -95,5 +97,6 @@ python scripts/check_packages.py TzScheduleCheck-0.0.25.zip TzScheduleCheck-0.0.
 | [v0.0.22](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.22) · [记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.22/verification/releases/v0.0.22/delivery.json) | [8b2fb4261b](https://github.com/HhWw96/TzScheduleCheck/commit/8b2fb4261b4798f74e3fcddfc0cd9520a5e1709f) | [通过](https://github.com/HhWw96/TzScheduleCheck/actions/runs/52269398702) | `598be2a368a4` | `87204555b39c` | [`e35edb098213`](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.22.zip) |
 | [v0.0.23](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.23) · [记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.23/verification/releases/v0.0.23/delivery.json) | [76144a56bf](https://github.com/HhWw96/TzScheduleCheck/commit/76144a56bf0cc7d99322cd22ee44ffc632ade9b1) | [通过](https://github.com/HhWw96/TzScheduleCheck/actions/runs/52271146429) | `30c84b7a0f40` | `92003338c563` | [`c61076e5929f`](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.23.zip) |
 | [v0.0.24](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.24) · [记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.24/verification/releases/v0.0.24/delivery.json) | [d8f39ac3f9](https://github.com/HhWw96/TzScheduleCheck/commit/d8f39ac3f990b1b99bede23bcca527f42e4a0607) | [通过](https://github.com/HhWw96/TzScheduleCheck/actions/runs/52284836432) | `6ba6be90d8e3` | `63a91fdcf446` | [`27b56bfcdb01`](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.24.zip) |
+| [v0.0.25](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.25) · [记录](https://github.com/HhWw96/TzScheduleCheck/blob/v0.0.25/verification/releases/v0.0.25/delivery.json) | [457c253752](https://github.com/HhWw96/TzScheduleCheck/commit/457c253752210cfea1d6c15cb533e29a228025ba) | [通过](https://github.com/HhWw96/TzScheduleCheck/actions/runs/52286551246) | `b90b600a191d` | `79c1f3647262` | [`83415c90896e`](https://download.mooncakes.io/user/HhWw96/tzschedulecheck/0.0.25.zip) |
 
-本版的提交号和 Actions 链接写在 [v0.0.25 发布页](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.25)。
+本版的提交号和 Actions 链接写在 [v0.0.26 发布页](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.26)。

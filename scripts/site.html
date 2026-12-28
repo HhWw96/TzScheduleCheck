@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light">
-<meta name="description" content="在浏览器用 MoonBit 对照两版真实时区规则，检查一次模拟周会的新增冲突、改期和取消。">
+<meta name="description" content="用 MoonBit 复算时区升级对当地通知、模拟周会和日历的影响。">
 <link rel="icon" href="data:,">
 <title>TzScheduleCheck · 时区升级预检</title>
 <style>
@@ -105,6 +105,45 @@ h2{font-size:17px}
 .facts{gap:14px;font-size:13px}
 footer span{width:100%}
 }
+
+.entry,.filegrid{display:grid;grid-template-columns:1fr 1.1fr auto;gap:18px;align-items:end;padding:22px 28px;border-bottom:1px solid var(--line)}
+#sample{margin-left:0}
+.entry>div,.filegrid label{min-width:0}
+.entry label,.filegrid label{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.entry small{font-weight:400;margin-left:6px}
+.entry select,.entry input,.filegrid input{display:block;font:inherit;color:var(--ink);font-weight:500;width:100%;border:1px solid #c8d7d5;background:white;border-radius:8px;margin-top:6px;padding:8px 12px;min-height:43px}
+#utc{font:500 16px/1.4 ui-monospace,Consolas,monospace}
+#recompute,#localRun{color:white;background:var(--green);padding:8px 23px;min-height:43px}
+#recompute:hover,#localRun:hover{background:#00534b}
+#utc[aria-invalid=true]{border-color:var(--accent)}
+.projection{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:20px 4% 14px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.projection strong{display:block;font-size:clamp(30px,4vw,50px);line-height:1.28;color:var(--ink);letter-spacing:-.04em}
+#future,.delta{color:var(--green)}
+.delta{display:grid;justify-items:center;gap:5px;width:116px;font-size:15px}
+.delta svg{width:95%}
+#verifier{font-size:15px;text-align:center;background:#e7f5ef;color:#045649;padding:10px 14px;font-weight:600}
+#faces[hidden]{display:none}
+#faces[hidden]+#verifier{background:#fff4e9;color:#912c10}
+#reference{font-size:14px}
+.chapter{font-size:clamp(23px,2.7vw,32px);letter-spacing:-.02em}
+.filebox{margin:16px 0;background:white;border:1px solid var(--line);border-radius:12px;padding:14px 22px}
+summary{cursor:pointer;font-weight:650;color:var(--green)}
+.filebox p{color:var(--muted);margin:12px 0 2px;font-size:14px}
+.filegrid{grid-template-columns:1fr 1fr;padding:12px 0}
+.consent{display:block;margin:12px 0}
+button:disabled{opacity:.55;cursor:default}
+input:focus-visible,summary:focus-visible{outline:3px solid #3388f0;outline-offset:2px}
+@media(max-width:760px){
+.entry,.filegrid{grid-template-columns:1fr;gap:10px;padding:16px}
+.filegrid{padding:10px 0}
+.projection{padding:17px 6px;grid-template-columns:1fr 58px 1fr;font-size:12px}
+.projection strong{font-size:clamp(22px,6.6vw,32px)}
+.projection span+strong+div span{display:block}
+.delta{width:100%;font-size:12px}
+#verifier{font-size:14px}
+#reference{font-size:13px}
+}
+
 </style>
 <body>
 <header><div class="wrap">
@@ -115,8 +154,28 @@ footer span{width:100%}
   <nav><a href="review.html#public">公开日程</a><a href="https://github.com/HhWw96/TzScheduleCheck">GitHub ↗</a></nav>
 </div></header>
 <main class="wrap">
-  <div class="eyebrow"><span>时区升级预检</span><b>·</b> 模拟预约　/　真实 IANA 规则</div>
-  <h1>时区升级后，周会撞期吗？</h1>
+  <div class="eyebrow"><span>01　通知核对</span><b>·</b> 温哥华　/　IANA 2026a → 2026b</div>
+  <h1>同一个 UTC 时刻，通知要改吗？</h1>
+  <p class="lead">从公开记录中选一个时刻，或输入自己的 UTC 时间。下面只换算温哥华当地时间，预约本身保持不变。</p>
+  <section class="desk lookup" aria-label="固定 UTC 时刻复算">
+    <div class="entry">
+      <div><label for="sample">公开时刻与对照</label><select id="sample"></select></div>
+      <div><label for="utc">UTC 时间 <small>1970 – 2099 · 精确到秒</small></label>
+        <input type="text" id="utc" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="verifier" placeholder="2026-11-01T20:00:00Z"></div>
+      <button id="recompute">重新计算</button>
+    </div>
+    <div class="projection" id="faces">
+      <div><span>旧规则 · 2026a</span><strong id="past"></strong><div id="previousDate"></div></div>
+      <div class="delta"><b id="difference"></b><svg viewBox="0 0 104 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h102m-6-5 6 5-6 5"/></svg></div>
+      <div><span>新规则 · 2026b</span><strong id="future"></strong><div id="nextDate"></div></div>
+    </div>
+    <div id="verifier" role="status" aria-live="polite"></div>
+    <div class="actions"><span id="reference"></span><div>
+      <button id="pointInput">下载输入 ↓</button><button id="pointResult">下载结果 ↓</button>
+    </div></div>
+  </section>
+  <div class="eyebrow" id="weekly"><span>02　周会预检</span><b>·</b> 模拟预约　/　真实 IANA 规则</div>
+  <h2 class="chapter">时区升级后，周会撞期吗？</h2>
   <p class="lead">温哥华的周会按当地时间开始，实验室另有一笔按 UTC 固定的占用。用两版规则检查 11 月 9 日这一场。</p>
   <section class="desk" aria-label="模拟周会预检">
     <div class="filters">
@@ -146,6 +205,19 @@ footer span{width:100%}
       <button id="json">下载检查结果 ↓</button>
     </div></div>
   </section>
+    <details class="filebox">
+    <summary>本地核对自己的 .ics 日历</summary>
+    <p>限一个独占场地，支持 UTC 和 America/Vancouver。请使用完整导出，最多 256 KiB。仅在本页读取。其他场地、未知时区或不支持的重复规则会要求复核。</p>
+    <div class="filegrid">
+      <label>日历文件<input id="userFile" type="file" accept=".ics,text/calendar"></label>
+      <label>场地名称，须与 LOCATION 完全一致<input type="text" id="location" placeholder="例如 Lab" autocomplete="off" maxlength="120"></label>
+    </div>
+    <label class="consent"><input id="agree" type="checkbox">我确认上述场地对应同一个独占资源 room-1</label>
+    <button id="localRun" disabled>在本机检查</button>
+    <button id="exportRooms" disabled>保存场地映射 ↓</button>
+    <button id="fileJson" disabled>保存报告 ↓</button>
+    <p id="fileStatus" role="status">报告包含日历标识和时间，请妥善保管。</p>
+  </details>
   <div class="aside">
     <h2>用公开日程核对规则</h2>
     <a href="review.html#public">查看证据与更多案例 →</a>
@@ -239,6 +311,114 @@ function save(value,type,name) {
 for (const button of document.querySelectorAll('[data-case]'))button.onclick=()=>refresh(button.dataset.case)
 start.onchange = () => refresh('moved', start.value)
 refresh('original')
+// UI formatting only. The pinned SDK returns both labels and the decision.
+const choices = ['Nextcloud Calendar #9142','Cal.diy #30104 · 原预约','Cal.diy #30104 · 改期',
+  'BC LCFS #5125 · 验收条件','历史冬季 · 2024 年','规则分歧前','跨午夜','分歧前一秒','规则分歧起点']
+const picker = get('sample'), utcInput = get('utc')
+tools.points.forEach((p,i) => picker.add(new Option(choices[i],p.id)))
+picker.add(new Option('自填 UTC 时刻','custom'))
+function setClock(side, time, date) {
+  get(time).textContent = side.wall_time.slice(11)
+  const offset = document.createElement('span')
+  offset.textContent = ' UTC' + (side.offset_seconds < 0 ? '−' : '+') + Math.abs(side.offset_seconds)/3600
+  get(date).replaceChildren(side.wall_time.slice(0,10), offset)
+}
+function showPoint() {
+  const utc = utcInput.value
+  const point = tools.point(utc)
+  const row = tools.points.find(p => p.utc === utc)
+  picker.value = row?.id || 'custom'
+  const source = get('reference')
+  source.textContent = row ? '自建对照 · 温哥华' : '自填时刻 · 温哥华'
+  if(row?.source) {
+    const a = document.createElement('a')
+    a.href = row.source
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.textContent = choices[picker.selectedIndex] + ' ↗'
+    source.replaceChildren('公开输入 · ',a)
+  }
+  const valid = !point.error
+  utcInput.setAttribute('aria-invalid', String(!valid))
+  get('faces').hidden = !valid
+  get('pointInput').disabled = get('pointResult').disabled = !valid
+  if(!valid) {
+    get('verifier').textContent = '输入不完整（退出码 2）。请用有效的 UTC 时间，例如 2026-11-01T20:00:00Z。'
+    get('pointInput').onclick = get('pointResult').onclick = null
+    return
+  }
+  setClock(point.before,'past','previousDate')
+  setClock(point.after,'future','nextDate')
+  const seconds = point.delta_seconds
+  get('difference').textContent = seconds ? (seconds>0?'+':'−')+Math.abs(seconds/3600)+' 小时' : '无变化'
+  get('verifier').textContent = seconds ?
+    (point.date_changed ? '当地日期也改变了。' : '') + '请核对通知上的当地时间，UTC 时刻未变。' :
+    '两版的当地日期和时间一致。'
+  const json = (obj,name) => save(JSON.stringify(obj,null,2),'application/json',name+'.json')
+  get('pointInput').onclick = () => json({utc,zone:point.zone,old:point.before.release,new:point.after.release},'instant')
+  get('pointResult').onclick = () => json(point,'display')
+}
+picker.onchange = () => {
+  const row = tools.points.find(p=>p.id===picker.value)
+  if(row) {
+    utcInput.value = row.utc
+    showPoint()
+  } else {
+    utcInput.focus()
+    utcInput.select()
+  }
+}
+utcInput.oninput = showPoint
+utcInput.onkeydown = e => { if(e.key==='Enter') showPoint() }
+get('recompute').onclick = showPoint
+picker.onchange()
+
+// Never read a local calendar until its single resource has been confirmed.
+// Invalidate in-flight reads and downloads when any input changes.
+let session = 0
+const file = get('userFile'), room = get('location'), consent = get('agree')
+const localRun = get('localRun'), fileStatus = get('fileStatus'), fileJson = get('fileJson')
+function resetFile(change) {
+  session++
+  if(change) consent.checked = false
+  get('exportRooms').disabled = true
+  get('exportRooms').onclick = null
+  fileJson.disabled = true
+  fileJson.onclick = null
+  localRun.disabled = !consent.checked || !room.value.trim() || !file.files.length
+  fileStatus.textContent = '报告包含日历标识和时间，请妥善保管。'
+}
+room.oninput = file.onchange = () => resetFile(true)
+consent.onchange = () => resetFile(false)
+resetFile(true)
+localRun.onclick = async () => {
+  if(localRun.disabled) return
+  resetFile(false)
+  const ticket = session
+  const input = file.files[0]
+  if(!input || !/\.ics$/i.test(input.name) || !input.size || input.size>262144) {
+    fileStatus.textContent = '请选择非空的 .ics 文件，大小不超过 256 KiB。'
+    return
+  }
+  try {
+    const bytes = new Uint8Array(await input.arrayBuffer())
+    if(ticket !== session) return
+    new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+    const location = room.value
+    const audit = tools.file(bytes, location)
+    if(!audit.report && !audit.issues) throw Error('Invalid calendar')
+    const pairs = audit.report?.new_conflicts.length ?? 0
+    const count = audit.issues.length + (audit.report?.issues.length ?? 0)
+    const message = ['未发现新增冲突','建议调整场地安排','数据不完整，请核对场地、时区与例外'][audit.exit_code]
+    fileStatus.textContent = message+'。已纳入 '+audit.included+' 笔，确认新增冲突 '+pairs+' 对，待核记录 '+count+' 条。退出码 '+audit.exit_code+'。'
+    get('exportRooms').disabled = false
+    get('exportRooms').onclick = () => save(tools.mapping(location),'application/json','rooms.json')
+    fileJson.disabled = false
+    fileJson.onclick = () => save(JSON.stringify(audit,null,2),'application/json','calendar-audit.json')
+  } catch {
+    fileStatus.textContent = '日历无法完整解析。请核对 UTF-8 编码、大小、时区和时间格式。退出码 2。'
+  }
+}
 </script>
 </body>
 </html>

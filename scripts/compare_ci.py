@@ -22,6 +22,8 @@ def compare(jobs, sha):
         d = j["display"]
         if [d[k] for k in ("points", "public", "changed_starts", "date_changes", "end_only")] != [9, 4, 6, 1, 1]:
             raise ValueError("Incorrect display changes")
+        if (demo["points"], demo["file_cases"]) != (9, 4):
+            raise ValueError("Incomplete browser UTC or calendar results")
         metrics = j["coverage"]
         if not 0 < metrics["covered"] <= metrics["total"] or metrics["covered"] * 100 < metrics["total"] * 90:
             raise ValueError("Insufficient MoonBit coverage")

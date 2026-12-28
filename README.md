@@ -1,22 +1,28 @@
 # TzScheduleCheck
 
-**在时区数据库升级前，找出同一间房里新出现的预约冲突。**
+**在时区数据库升级前，核对通知上的当地时间，找出同一间房里新出现的预约冲突。**
 
-一场温哥华周会定在每周一 16:00。实验室里还有一笔固定在 UTC 23:30–23:45 的占用。用 IANA 2026a 计算，11 月 9 日的周会在次日 UTC 00:00 开始。换成 2026b 后，周会提前到当日 UTC 23:00，两笔预约重叠 15 分钟。只把这一场改到当地 17:00，重新检查就能确认冲突已解除。
+[**在线复算**](https://hhww96.github.io/TzScheduleCheck/) · [下载 v0.0.26 运行包](https://github.com/HhWw96/TzScheduleCheck/releases/download/v0.0.26/TzScheduleCheck-0.0.26.zip) · [五分钟复现](REVIEW.md) · [Mooncakes](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.26) · [持续集成](https://github.com/HhWw96/TzScheduleCheck/actions/workflows/ci.yml)
 
-[**打开在线预检**](https://hhww96.github.io/TzScheduleCheck/) · [下载 v0.0.25 运行包](https://github.com/HhWw96/TzScheduleCheck/releases/download/v0.0.25/TzScheduleCheck-0.0.25.zip) · [五分钟复现](REVIEW.md) · [Mooncakes](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.25) · [持续集成](https://github.com/HhWw96/TzScheduleCheck/actions/workflows/ci.yml)
+**先看一条公开记录。** [Nextcloud Calendar #9142](https://github.com/nextcloud/calendar/issues/9142) 给出的 2026 年 11 月 1 日 20:00 UTC，按 IANA 2026a 换算为温哥华 12:00，按 2026b 为 13:00。同一个预约没有移动，通知上的当地时间需要复核。可在页面更换 UTC 时刻，也可解压运行包，使用 Node.js 22.13+ 离线计算。
 
-**另一种风险是通知显示错误。** [Nextcloud 的公开问题](https://github.com/nextcloud/calendar/issues/9142)给出 2026 年 11 月 1 日 20:00 UTC。用两版规则换算，同一个时刻在温哥华从中午 12 点变成下午 1 点。预约没有移动，可以单独复核提醒。[四个公开时刻和五个对照](USAGE.md#固定-utc-预约核对通知上的当地时间)可离线重算。
+```sh
+node dist/tzschedule.js display --old examples/tzdb/2026a --new examples/tzdb/2026b --zone America/Vancouver --utc 2026-11-01T20:00:00Z
+```
 
-[独立 MoonBit 通知应用](cmd/notify/main.mbt)直接读取日历包的类型化结果。执行 `moon update` 和 `python scripts/alerts.py`，可用公开包复验七组决策。遇到未匹配的取消时，工具同时保留已确认的冲突和待复核通知。[独立工程的构建和使用](USAGE.md#让-moonbit-应用核对通知)
+预期 `delta_seconds` 为 3600，退出码为 0。[四个公开时刻和五个对照](USAGE.md#固定-utc-预约核对通知上的当地时间)覆盖历史冬季、跨午夜、分歧前一秒等边界。
 
-## 先改一次周会时间
+**用自己的 MoonBit 工程接入。** [独立通知应用](cmd/notify/main.mbt)直接读取日历包的类型化结果。运行 `moon update` 和 `python scripts/alerts.py`，即可在临时工程用发布包复验七组决策。[构建与导出示例](USAGE.md#让-moonbit-应用核对通知)
 
-1. 打开在线预检，或解压运行包，直接打开 `dist/index.html`。默认显示使用真实时区规则的**模拟预约**。
+## 再改一次模拟周会
+
+每周一 16:00 的温哥华周会与一笔固定在 UTC 23:30–23:45 的占用共用实验室。11 月 9 日这场周会原定次日 UTC 00:00 开始。切换规则后提前到当日 UTC 23:00，新增 15 分钟重叠。
+
+1. 在页面第二部分打开周会预检，或解压运行包，直接打开 `dist/index.html`。默认显示使用真实时区规则的**模拟预约**。
 2. 把开会时间改到 16:30，再试 16:45。第一种仍重叠 15 分钟，第二种刚好衔接。查看旧规则和新规则下的 UTC 时段。
 3. 选择“例外待核”。取消通知指向错误的场次，工具保留已发现的冲突，同时要求人工复核。下载本次日历和 JSON 可在命令行重新计算。
 
-浏览器直接运行由 MoonBit 编译的预检程序，内置示例和两份温哥华 TZif。数据在本机处理。检查其他日历请用[日历命令行](scripts/calendar/README.md)。
+浏览器直接运行由 MoonBit 编译的预检程序，内置示例和两份温哥华 TZif。数据在本机处理。展开“本地核对自己的 .ics 日历”，可在确认单场地映射后检查本地文件。[输入限制与下载复验](USAGE.md#自己动手复算)
 
 ## 如何复现
 
@@ -29,7 +35,7 @@ node scripts/review.mjs
 **从源码构建**需要 [MoonBit](https://www.moonbitlang.com/download/) 和 Node.js。CI 固定使用 `moonc v1.0.0-rc3+59b6157b9`，见[工具链清单](toolchain.json)。首次下载依赖需要网络。
 
 ```sh
-git clone --branch v0.0.25 https://github.com/HhWw96/TzScheduleCheck.git
+git clone --branch v0.0.26 https://github.com/HhWw96/TzScheduleCheck.git
 cd TzScheduleCheck
 moon update
 moon check --target js --deny-warn
@@ -64,7 +70,7 @@ node dist/calendar.js scripts/calendar/weekly/original.ics scripts/calendar/room
 ## 在 MoonBit 中使用
 
 ```sh
-moon add HhWw96/tzschedulecheck@0.0.25
+moon add HhWw96/tzschedulecheck@0.0.26
 ```
 
 选择 JS 目标。按需在 `moon.pkg` 导入以下包。
@@ -77,12 +83,12 @@ import {
 ```
 
 - [核心库](pkg.generated.mbti)解析 JSON 或 CSV，也能从类型化预约构造输入。用 `@check.snapshot_from_bytes` 校验快照，用 `@check.check_bytes` 回放，再读 `new_overlaps()`、`affected_events()` 和 `review_issues()`。
-- [日历包](calendar/pkg.generated.mbti)通过 `@icalcheck.preflight` 处理日历、地点映射和两套规则，返回导入记录及预检结果。参考[命令行接入](cmd/calendar/main.mbt)和[浏览器接入](cmd/browser/main.mbt)。
+- [日历包](calendar/pkg.generated.mbti)可用 `@icalcheck.audit_schedule` 读取类型化场次、诊断、冲突和通知。也可通过 `@icalcheck.preflight` 处理日历、地点映射和两套规则，返回导入记录及预检结果。参考[命令行接入](cmd/calendar/main.mbt)和[浏览器接入](cmd/browser/main.mbt)。
 
 ## 范围与验证
 
 核心库按同一独占资源比较半开时段，报告新出现的冲突对。日历包支持单次预约及同一星期几、最多 52 次的每周预约，可处理单次排除、取消与改期。暂不支持容量调度、其他重复规则和自动改期。时区改名需显式提供映射。
 
-[CI](.github/workflows/ci.yml) 在 Windows 和 Ubuntu 分别检查、构建、测试，比较同一提交的回放报告、覆盖点统计和浏览器计算结果。两端各跑 67 项 MoonBit 测试，覆盖率要求至少 90%。另用 Python 标准库 `zoneinfo` 对照实际 TZif，逐对枚举验证。完整命令见[使用手册](USAGE.md)。
+[CI](.github/workflows/ci.yml) 在 Windows 和 Ubuntu 分别检查、构建、测试，比较同一提交的回放报告、覆盖点统计和浏览器计算结果。两端各跑 68 项 MoonBit 测试，覆盖率要求至少 90%。另用 Python 标准库 `zoneinfo` 对照实际 TZif，逐对枚举验证。完整命令见[使用手册](USAGE.md)。
 
 [更新记录](CHANGELOG.md) · [发布记录与复验](REVIEW.md) · [MIT 许可证](LICENSE) · [依赖和数据来源](THIRD_PARTY.md)

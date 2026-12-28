@@ -2,6 +2,25 @@
 
 [快速上手](README.md) · [交互预检](https://hhww96.github.io/TzScheduleCheck/) · [日历导入](scripts/calendar/README.md)
 
+## 自己动手复算
+
+打开[在线演示](https://hhww96.github.io/TzScheduleCheck/)或运行包的 `dist/index.html`，两者均在浏览器中运行 MoonBit 代码，仅内置温哥华快照。公开链接会打开外部网页。可选自建跨日案例、历史冬季或自填整秒 UTC。下载输入和结果后，在运行包根目录用以下 PowerShell 命令复核。请按实际下载位置调整路径。
+
+```powershell
+$p = Get-Content -Raw ./instant.json | ConvertFrom-Json
+node dist/tzschedule.js display --old "examples/tzdb/$($p.old)" --new "examples/tzdb/$($p.new)" --zone $p.zone --utc $p.utc
+```
+
+“本地核对自己的 .ics 日历”只支持 UTF-8、单个不超过 256 KiB 的完整日历、单个独占场地、UTC 和 America/Vancouver。先选文件，再填写与 LOCATION 一致的场地名称，确认映射到 `room-1` 后点击检查。修改文件或场地会撤销确认。页面不上传文件。检查结果包含日历标识、时间及诊断，下载后请自行保管。
+
+可先用 `scripts/calendar/weekly/original.ics` 和场地 `Lab` 试验。保存场地映射为 `rooms.json`，报告为 `calendar-audit.json`。将下面的路径换成自己的输入，即可在终端复算同一份报告。模拟原始周会预期退出码 1。改期示例返回 0，未匹配取消返回 2。
+
+```sh
+node dist/calendar.js scripts/calendar/weekly/original.ics rooms.json examples/tzdb/2026a examples/tzdb/2026b
+```
+
+日历预检使用场地占用语义。核对固定 UTC 场次的当地通知请用上方单时刻查询，或运行下方独立应用。多场地映射和其他时区请使用[命令行导入](scripts/calendar/README.md)。
+
 ## 让 MoonBit 应用核对通知
 
 独立示例的[业务代码](cmd/notify/main.mbt)直接调用日历包。程序只生成供复核的记录，不发送消息。已发布版请在运行包或源码包根目录执行以下命令，使用 Node.js 22.13+、Python 3.11+ 和 MoonBit 工具链。
@@ -12,7 +31,7 @@ python scripts/alerts.py --build notify.js
 node notify.js scripts/calendar/weekly/unmatched.ics scripts/calendar/rooms.json examples/tzdb/2026a examples/tzdb/2026b America/Vancouver
 ```
 
-第二步在临时目录新建模块，执行 `moon add --no-update HhWw96/tzschedulecheck@0.0.25` 并检查、构建及测试。七组应用输入包含历史冬季、公开时刻、模拟周会、改期、取消、未匹配取消和未知地点。已存在的输出文件不会被覆盖。第三步应返回 2，结果仍含一对 900 秒重叠和一条提醒。将文件换成 `moved.ics`，重叠消失，固定 UTC 占用的通知仍需复核，返回 0。
+第二步在临时目录新建模块，执行 `moon add --no-update HhWw96/tzschedulecheck@0.0.26` 并检查、构建及测试。七组应用输入包含历史冬季、公开时刻、模拟周会、改期、取消、未匹配取消和未知地点。已存在的输出文件不会被覆盖。第三步应返回 2，结果仍含一对 900 秒重叠和一条提醒。将文件换成 `moved.ics`，重叠消失，固定 UTC 占用的通知仍需复核，返回 0。
 
 需要编辑示例时执行 `python scripts/alerts.py --export my-notices`，在新目录中使用 `moon test --target js` 和 `moon build --target js`。导出内容只有应用、单元测试和模块配置。仓库的 `python scripts/alerts.py --candidate` 仅供开发者在发布前将候选库联编。
 
@@ -52,11 +71,11 @@ python scripts/test_display.py
 
 MoonBit 通过 `@check.snapshot_from_bytes` 验证两侧显示时区，调用 `@check.compare_instant(utc, zone, before, after)` 或 `result.display_changes(zone)`。不要给 UTC 日历记录追加 TZID。
 
-## 获取 v0.0.25
+## 获取 v0.0.26
 
-从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.25) 下载 `TzScheduleCheck-0.0.25.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
+从 [GitHub Release](https://github.com/HhWw96/TzScheduleCheck/releases/tag/v0.0.26) 下载 `TzScheduleCheck-0.0.26.zip`，解压后可直接运行下方示例。源码包名称以 `-source.zip` 结尾，使用前需先构建。
 
-在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.25`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.25)
+在 MoonBit 项目中运行 `moon add HhWw96/tzschedulecheck@0.0.26`，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck" @check`，即可使用 `@check.parse_workload`、`@check.parse_manifest` 和 `@check.check`。选择 JS 目标。[Mooncakes 模块文档](https://mooncakes.io/docs/HhWw96/tzschedulecheck@0.0.26)
 
 要直接检查 iCalendar，在 `moon.pkg` 中导入 `"HhWw96/tzschedulecheck/calendar" @icalcheck`。调用 `@icalcheck.preflight` 可从内存读取日历和时区快照。[完整调用示例](cmd/calendar/main.mbt)和[接口定义](calendar/pkg.generated.mbti)随源码提供。
 
